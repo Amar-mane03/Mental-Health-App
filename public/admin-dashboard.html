@@ -1,0 +1,3237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="NeuralCare - Advanced Admin Dashboard with Real-time Data">
+    <meta name="theme-color" content="#6366f1">
+    
+    <title>NeuralCare · Admin Dashboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-50: #eef2ff;
+            --primary-100: #e0e7ff;
+            --primary-200: #c7d2fe;
+            --primary-300: #a5b4fc;
+            --primary-400: #818cf8;
+            --primary-500: #6366f1;
+            --primary-600: #4f46e5;
+            --primary-700: #4338ca;
+            --primary-800: #3730a3;
+            
+            --success-50: #ecfdf5;
+            --success-500: #10b981;
+            --success-600: #059669;
+            
+            --danger-50: #fef2f2;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+            
+            --warning-50: #fffbeb;
+            --warning-500: #f59e0b;
+            --warning-600: #d97706;
+            
+            --info-50: #eff6ff;
+            --info-500: #3b82f6;
+            --info-600: #2563eb;
+            
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            
+            --surface: #ffffff;
+            --border: #e5e7eb;
+            --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            
+            --radius-xs: 6px;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-md: 14px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-2xl: 24px;
+            --radius-full: 9999px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.5;
+            overflow: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-400);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--gray-50);
+            position: relative;
+        }
+
+        /* Premium Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5b4fc, #c084fc, #f0abfc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header p {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+        }
+
+        .admin-info {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .admin-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .admin-details h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .admin-details p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .nav {
+            flex: 1;
+            padding: 16px 12px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: rgba(255,255,255,0.7);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: white;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            width: 22px;
+        }
+
+        .badge {
+            background: var(--danger-500);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 30px;
+            margin-left: auto;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 60;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 10px 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-size: 18px;
+        }
+
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 45;
+            backdrop-filter: blur(4px);
+        }
+
+        .menu-overlay.active {
+            display: block;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+            overflow-y: auto;
+            height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            background: var(--surface);
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header h1 i {
+            font-size: 20px;
+        }
+
+        .date-badge {
+            background: var(--primary-50);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-600);
+            border: 1px solid var(--primary-200);
+            white-space: nowrap;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.patients {
+            background: var(--primary-50);
+            color: var(--primary-600);
+        }
+
+        .stat-icon.doctors {
+            background: var(--success-50);
+            color: var(--success-600);
+        }
+
+        .stat-icon.payments {
+            background: var(--warning-50);
+            color: var(--warning-600);
+        }
+
+        .stat-icon.revenue {
+            background: var(--danger-50);
+            color: var(--danger-600);
+        }
+
+        .stat-info h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-500);
+            margin-bottom: 4px;
+        }
+
+        .stat-info .value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--gray-800);
+            line-height: 1.2;
+        }
+
+        .stat-footer {
+            font-size: 12px;
+            color: var(--gray-500);
+            padding-top: 10px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        /* Search Container */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 10px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            min-width: 250px;
+            transition: all 0.2s;
+            background: var(--gray-50);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-100);
+        }
+
+        .refresh-btn {
+            padding: 10px 16px;
+            background: var(--primary-50);
+            border: 2px solid var(--primary-200);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--primary-600);
+            transition: all 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: var(--primary-100);
+        }
+
+        .add-btn {
+            padding: 10px 16px;
+            background: var(--success-50);
+            border: 2px solid var(--success-200);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--success-600);
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: var(--success-100);
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid var(--gray-200);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            background: var(--gray-50);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gray-600);
+            border-bottom: 2px solid var(--gray-200);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 14px;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: var(--warning-50);
+            color: var(--warning-600);
+            border: 1px solid var(--warning-200);
+        }
+
+        .status-verified,
+        .status-active,
+        .status-success {
+            background: var(--success-50);
+            color: var(--success-600);
+            border: 1px solid var(--success-200);
+        }
+
+        .status-rejected {
+            background: var(--danger-50);
+            color: var(--danger-600);
+            border: 1px solid var(--danger-200);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .btn-view {
+            background: var(--primary-50);
+            color: var(--primary-600);
+            border: 1px solid var(--primary-200);
+        }
+
+        .btn-edit {
+            background: var(--warning-50);
+            color: var(--warning-600);
+            border: 1px solid var(--warning-200);
+        }
+
+        .btn-delete {
+            background: var(--danger-50);
+            color: var(--danger-600);
+            border: 1px solid var(--danger-200);
+        }
+
+        .btn-verify {
+            background: var(--success-50);
+            color: var(--success-600);
+            border: 1px solid var(--success-200);
+        }
+
+        .btn-reject {
+            background: var(--danger-50);
+            color: var(--danger-600);
+            border: 1px solid var(--danger-200);
+        }
+
+        .btn-chat {
+            background: var(--info-50);
+            color: var(--info-600);
+            border: 1px solid var(--info-200);
+        }
+
+        .btn-approve {
+            background: var(--success-50);
+            color: var(--success-600);
+            border: 1px solid var(--success-200);
+        }
+
+        .btn-approve:hover {
+            background: var(--success-100);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.95);
+        }
+
+        /* Payment Proof */
+        .payment-proof-thumb {
+            width: 40px;
+            height: 40px;
+            background: var(--gray-100);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--gray-500);
+            font-size: 20px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .payment-proof-thumb:hover {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .transaction-id {
+            font-family: monospace;
+            background: var(--gray-100);
+            padding: 4px 8px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            color: var(--gray-700);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray-400);
+            padding: 0 8px;
+        }
+
+        .close-btn:hover {
+            color: var(--gray-600);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        /* Patient Details Grid */
+        .patient-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            background: var(--gray-50);
+            padding: 15px;
+            border-radius: var(--radius);
+        }
+
+        .detail-item label {
+            font-size: 11px;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-800);
+            word-break: break-word;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-500);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-500);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-500);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Chat History */
+        .chat-history {
+            max-height: 500px;
+            overflow-y: auto;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            padding: 15px;
+            border: 2px solid var(--gray-200);
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: var(--radius);
+        }
+
+        .chat-message.user {
+            background: var(--primary-50);
+            border-left: 4px solid var(--primary-500);
+        }
+
+        .chat-message.bot {
+            background: var(--gray-100);
+            border-left: 4px solid var(--gray-500);
+        }
+
+        .chat-message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        .chat-message-content {
+            font-size: 13px;
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .rating-stars {
+            color: #fbbf24;
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        .message-rating {
+            display: inline-block;
+            background: var(--warning-50);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            color: var(--warning-600);
+            margin-left: 10px;
+        }
+
+        /* Email Preview */
+        .email-preview {
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .email-preview h5 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .email-content {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        .email-content p {
+            margin-bottom: 10px;
+        }
+
+        .email-content ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* Loader */
+        .loader {
+            border: 3px solid var(--gray-200);
+            border-top: 3px solid var(--primary-500);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .loader-sm {
+            width: 20px;
+            height: 20px;
+            border-width: 2px;
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            box-shadow: var(--shadow-xl);
+            border-left: 4px solid var(--primary-500);
+            z-index: 1100;
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+        }
+
+        .toast.success {
+            border-left-color: var(--success-500);
+            background: var(--success-50);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger-500);
+            background: var(--danger-50);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning-500);
+            background: var(--warning-50);
+        }
+
+        .toast.info {
+            border-left-color: var(--info-500);
+            background: var(--info-50);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--gray-400);
+        }
+
+        /* Responsive Design - Enhanced */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .patient-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .search-box {
+                min-width: 200px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding-top: 70px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .header h1 i {
+                font-size: 16px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .stat-info .value {
+                font-size: 22px;
+            }
+            
+            .search-container {
+                width: 100%;
+            }
+            
+            .search-box {
+                width: 100%;
+                min-width: 100%;
+            }
+            
+            .refresh-btn, .add-btn {
+                flex: 1;
+                justify-content: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .table-card {
+                padding: 15px;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .modal-content {
+                padding: 20px;
+                max-height: 80vh;
+            }
+            
+            .modal-header h3 {
+                font-size: 18px;
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+            }
+            
+            .modal-footer .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .patient-details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-message-header {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .date-badge {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .payment-proof-thumb {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+            
+            .transaction-id {
+                font-size: 11px;
+                word-break: break-all;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 10px;
+                padding-top: 70px;
+            }
+            
+            .header {
+                padding: 12px 15px;
+            }
+            
+            .stat-card {
+                padding: 12px;
+            }
+            
+            .stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+            
+            .stat-info .value {
+                font-size: 20px;
+            }
+            
+            .table-card {
+                padding: 12px;
+            }
+            
+            th {
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+            
+            td {
+                padding: 12px;
+                font-size: 13px;
+            }
+            
+            .modal-content {
+                padding: 15px;
+            }
+            
+            .modal-header h3 {
+                font-size: 16px;
+            }
+            
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+            
+            .detail-item {
+                padding: 12px;
+            }
+            
+            .detail-item .value {
+                font-size: 14px;
+            }
+            
+            .chat-message {
+                padding: 12px;
+            }
+            
+            .chat-message-content {
+                font-size: 12px;
+            }
+            
+            .email-preview {
+                padding: 15px;
+            }
+            
+            .email-content {
+                padding: 15px;
+                font-size: 12px;
+            }
+            
+            .badge {
+                padding: 2px 6px;
+                font-size: 10px;
+            }
+        }
+
+        /* Landscape mode on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .sidebar {
+                overflow-y: auto;
+            }
+            
+            .modal-content {
+                max-height: 90vh;
+            }
+            
+            .chat-history {
+                max-height: 300px;
+            }
+            
+            .admin-info {
+                padding: 10px 20px;
+            }
+            
+            .nav-item {
+                padding: 8px 16px;
+            }
+        }
+
+        /* Tablet landscape */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .patient-details-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .modal-content {
+                max-width: 600px;
+            }
+        }
+
+        /* High-resolution screens */
+        @media (min-width: 1400px) {
+            .main-content {
+                padding: 30px;
+            }
+            
+            .stats-grid {
+                gap: 30px;
+            }
+            
+            .stat-card {
+                padding: 25px;
+            }
+            
+            .stat-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+            
+            .stat-info .value {
+                font-size: 32px;
+            }
+            
+            .table-card {
+                padding: 25px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar,
+            .menu-toggle,
+            .menu-overlay,
+            .action-buttons,
+            .refresh-btn,
+            .add-btn,
+            .search-container,
+            .modal,
+            .toast {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .header {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            table {
+                border-collapse: collapse;
+            }
+            
+            th, td {
+                border: 1px solid #ddd;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .nav-item,
+            .action-btn,
+            .btn,
+            .refresh-btn,
+            .add-btn,
+            .logout-btn {
+                padding: 12px 16px;
+            }
+            
+            .search-box {
+                padding: 12px 16px;
+            }
+            
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Loading state for mobile */
+        .mobile-loading {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-loading {
+                display: block;
+                text-align: center;
+                padding: 20px;
+                color: var(--gray-500);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    <div class="menu-overlay" onclick="toggleSidebar()" id="menuOverlay"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="app-layout">
+        <!-- Premium Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>NeuralCare</h2>
+                <p>Admin Panel</p>
+            </div>
+
+            <div class="admin-info">
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <div class="admin-details">
+                    <h4 id="adminName">Loading...</h4>
+                    <p id="adminEmail">admin@neuralcare.com</p>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </div>
+                <div class="nav-item" onclick="showSection('patients')">
+                    <i class="fas fa-users"></i> Patients
+                </div>
+                <div class="nav-item" onclick="showSection('doctors')">
+                    <i class="fas fa-user-md"></i> Doctors
+                </div>
+                <div class="nav-item" onclick="showSection('verifications')">
+                    <i class="fas fa-check-circle"></i> Verifications
+                    <span class="badge" id="pendingCount">0</span>
+                </div>
+                <div class="nav-item" onclick="showSection('payments')">
+                    <i class="fas fa-credit-card"></i> Payments
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection">
+                <div class="header">
+                    <h1><i class="fas fa-chart-pie" style="color: var(--primary-500);"></i> Dashboard Overview</h1>
+                    <div class="date-badge" id="currentDate"></div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon patients">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Patients</h3>
+                                <div class="value" id="totalPatients">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-footer" id="patientTrend">↑ 0% from last month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon doctors">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Doctors</h3>
+                                <div class="value" id="totalDoctors">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-footer" id="pendingDoctors">0 pending verification</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon payments">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Payments</h3>
+                                <div class="value" id="totalPayments">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-footer" id="completedPayments">0 completed</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Revenue</h3>
+                                <div class="value" id="totalRevenue">₹0</div>
+                            </div>
+                        </div>
+                        <div class="stat-footer" id="revenueTrend">↑ 0% from last month</div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3><i class="fas fa-history" style="color: var(--primary-500);"></i> Recent Activity</h3>
+                        <div class="search-container">
+                            <input type="text" class="search-box" placeholder="Search activities..." id="activitySearch">
+                            <button class="refresh-btn" onclick="refreshDashboard()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityList">
+                                <tr><td colspan="5" style="text-align: center;"><div class="loader"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients Section -->
+            <div id="patientsSection" class="hidden">
+                <div class="header">
+                    <h1><i class="fas fa-users" style="color: var(--primary-500);"></i> Patient Management</h1>
+                    <div class="search-container">
+                        <input type="text" class="search-box" placeholder="Search by name, email or phone..." id="patientSearch">
+                        <button class="add-btn" onclick="openAddPatientModal()">
+                            <i class="fas fa-plus"></i> Add Patient
+                        </button>
+                        <button class="refresh-btn" onclick="loadPatients()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsList">
+                                <tr><td colspan="9" style="text-align: center;"><div class="loader"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctors Section -->
+            <div id="doctorsSection" class="hidden">
+                <div class="header">
+                    <h1><i class="fas fa-user-md" style="color: var(--primary-500);"></i> Doctor Management</h1>
+                    <div class="search-container">
+                        <input type="text" class="search-box" placeholder="Search by name, email or specialization..." id="doctorSearch">
+                        <button class="add-btn" onclick="openAddDoctorModal()">
+                            <i class="fas fa-plus"></i> Add Doctor
+                        </button>
+                        <button class="refresh-btn" onclick="loadDoctors()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Name</th>
+                                    <th>Specialization</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Experience</th>
+                                    <th>Fee</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctorsList">
+                                <tr><td colspan="9" style="text-align: center;"><div class="loader"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verifications Section -->
+            <div id="verificationsSection" class="hidden">
+                <div class="header">
+                    <h1><i class="fas fa-check-circle" style="color: var(--primary-500);"></i> Doctor Verifications</h1>
+                    <div class="search-container">
+                        <span class="status-badge status-pending" id="pendingVerifications">0 Pending</span>
+                        <button class="refresh-btn" onclick="loadVerifications()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Name</th>
+                                    <th>Specialization</th>
+                                    <th>Email</th>
+                                    <th>Transaction ID</th>
+                                    <th>Amount</th>
+                                    <th>Payment Proof</th>
+                                    <th>Submitted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="verificationsList">
+                                <tr><td colspan="9" style="text-align: center;"><div class="loader"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Section -->
+            <div id="paymentsSection" class="hidden">
+                <div class="header">
+                    <h1><i class="fas fa-credit-card" style="color: var(--primary-500);"></i> Payment History</h1>
+                    <div class="search-container">
+                        <input type="text" class="search-box" placeholder="Search payments..." id="paymentSearch">
+                        <button class="refresh-btn" onclick="loadPayments()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon payments">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Payments</h3>
+                                <div class="value" id="totalPaymentsCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Revenue</h3>
+                                <div class="value" id="totalRevenueAmount">₹0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon doctors">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Completed</h3>
+                                <div class="value" id="completedPaymentsCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon patients">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Pending</h3>
+                                <div class="value" id="pendingPaymentsCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsList">
+                                <tr><td colspan="6" style="text-align: center;"><div class="loader"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Patient Modal -->
+    <div class="modal" id="viewPatientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle"></i> Patient Details</h3>
+                <button class="close-btn" onclick="closeModal('viewPatientModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="patientDetailsContent"></div>
+                
+                <h4 style="margin: 20px 0 15px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-history"></i> Chat History
+                </h4>
+                <div id="patientChatHistory" class="chat-history">
+                    <div class="loader" id="chatLoader"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('viewPatientModal')">Close</button>
+                <button class="btn btn-primary" onclick="refreshChatHistory()">
+                    <i class="fas fa-sync-alt"></i> Refresh Chats
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Approval Modal -->
+    <div class="modal" id="patientApprovalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle" style="color: var(--success-500);"></i> Patient Approval</h3>
+                <button class="close-btn" onclick="closeModal('patientApprovalModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="patientApprovalDetails"></div>
+                
+                <div class="email-preview">
+                    <h5><i class="fas fa-envelope"></i> Approval Email Preview</h5>
+                    <div class="email-content" id="approvalEmailContent"></div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Additional Message (Optional)</label>
+                    <textarea id="approvalMessage" rows="2" placeholder="Add any additional message to include in email..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('patientApprovalModal')">Cancel</button>
+                <button class="btn btn-success" onclick="confirmPatientApproval()">
+                    <i class="fas fa-check-circle"></i> Approve & Send Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Rejection Modal -->
+    <div class="modal" id="patientRejectionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-times-circle" style="color: var(--danger-500);"></i> Patient Rejection</h3>
+                <button class="close-btn" onclick="closeModal('patientRejectionModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="patientRejectionDetails"></div>
+                
+                <div class="form-group">
+                    <label>Reason for Rejection <span style="color: var(--danger-500);">*</span></label>
+                    <textarea id="patientRejectReason" rows="3" placeholder="Please provide a detailed reason..." oninput="updatePatientRejectionEmailPreview()"></textarea>
+                </div>
+                
+                <div class="email-preview">
+                    <h5><i class="fas fa-envelope"></i> Rejection Email Preview</h5>
+                    <div class="email-content" id="patientRejectionEmailContent"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('patientRejectionModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmPatientRejection()">
+                    <i class="fas fa-times-circle"></i> Reject & Send Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Patient Modal -->
+    <div class="modal" id="patientFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> <span id="patientFormTitle">Add Patient</span></h3>
+                <button class="close-btn" onclick="closeModal('patientFormModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="patientId">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="patientName" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="patientEmail" placeholder="Enter email">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="patientPhone" placeholder="Enter phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="patientAge" placeholder="Age">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="patientGender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="patientPassword" placeholder="Leave blank to keep current">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="patientAddress" rows="2" placeholder="Enter address"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('patientFormModal')">Cancel</button>
+                <button class="btn btn-success" onclick="savePatient()">
+                    <i class="fas fa-save"></i> Save Patient
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Doctor Modal -->
+    <div class="modal" id="doctorFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-md"></i> <span id="doctorFormTitle">Add Doctor</span></h3>
+                <button class="close-btn" onclick="closeModal('doctorFormModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="doctorId">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="doctorName" placeholder="Dr. John Doe">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" id="doctorSpecialization" placeholder="e.g., Psychiatrist">
+                    </div>
+                    <div class="form-group">
+                        <label>Experience (years)</label>
+                        <input type="number" id="doctorExperience" placeholder="5">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="doctorEmail" placeholder="doctor@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="doctorPhone" placeholder="+91 98765 43210">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Qualification</label>
+                        <input type="text" id="doctorQualification" placeholder="MD, PhD">
+                    </div>
+                    <div class="form-group">
+                        <label>Consultation Fee</label>
+                        <input type="number" id="doctorFee" placeholder="500">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="doctorPassword" placeholder="Leave blank to keep current">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('doctorFormModal')">Cancel</button>
+                <button class="btn btn-success" onclick="saveDoctor()">
+                    <i class="fas fa-save"></i> Save Doctor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Doctor Modal -->
+    <div class="modal" id="viewDoctorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-md"></i> Doctor Details</h3>
+                <button class="close-btn" onclick="closeModal('viewDoctorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="doctorDetailsContent"></div>
+                
+                <h4 style="margin: 20px 0 15px;">Payment Information</h4>
+                <div id="doctorPaymentInfo"></div>
+                
+                <h4 style="margin: 20px 0 15px;">Transaction Details</h4>
+                <div id="doctorTransactionDetails"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('viewDoctorModal')">Close</button>
+                <button class="btn btn-primary" onclick="viewPaymentProofFromDoctor()">
+                    <i class="fas fa-receipt"></i> View Payment Proof
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Payment Proof Modal -->
+    <div class="modal" id="paymentProofModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-receipt"></i> Payment Proof</h3>
+                <button class="close-btn" onclick="closeModal('paymentProofModal')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <img id="paymentProofImage" src="" alt="Payment Proof" style="max-width: 100%; max-height: 400px; border-radius: var(--radius); margin-bottom: 15px; border: 2px solid var(--gray-200);">
+                <div style="text-align: left; background: var(--gray-50); padding: 15px; border-radius: var(--radius);">
+                    <p><strong><i class="fas fa-hashtag"></i> Transaction ID:</strong> <span id="proofTransactionId" class="transaction-id"></span></p>
+                    <p><strong><i class="fas fa-rupee-sign"></i> Amount:</strong> ₹<span id="proofAmount"></span></p>
+                    <p><strong><i class="fas fa-calendar"></i> Date:</strong> <span id="proofDate"></span></p>
+                    <p><strong><i class="fas fa-user"></i> Doctor:</strong> <span id="proofDoctorName"></span></p>
+                    <p><strong><i class="fas fa-envelope"></i> Email:</strong> <span id="proofDoctorEmail"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('paymentProofModal')">Close</button>
+                <button class="btn btn-primary" onclick="downloadPaymentProof()">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verify Doctor Modal -->
+    <div class="modal" id="verifyDoctorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle" style="color: var(--success-500);"></i> Verify Doctor</h3>
+                <button class="close-btn" onclick="closeModal('verifyDoctorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to verify this doctor?</p>
+                <p class="transaction-id" id="verifyTransactionId"></p>
+                <p>The doctor's account will be activated for <strong>1 year</strong> and they will receive an email notification.</p>
+                
+                <div class="email-preview">
+                    <h5><i class="fas fa-envelope"></i> Approval Email Preview</h5>
+                    <div class="email-content" id="verifyEmailContent"></div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Additional Message (Optional)</label>
+                    <textarea id="verifyMessage" rows="2" placeholder="Add any additional message to include in email..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('verifyDoctorModal')">Cancel</button>
+                <button class="btn btn-success" onclick="confirmVerifyDoctor()">
+                    <i class="fas fa-check-circle"></i> Verify & Send Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Doctor Modal -->
+    <div class="modal" id="rejectDoctorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-times-circle" style="color: var(--danger-500);"></i> Reject Doctor</h3>
+                <button class="close-btn" onclick="closeModal('rejectDoctorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Reason for Rejection <span style="color: var(--danger-500);">*</span></label>
+                    <textarea id="rejectReason" rows="3" placeholder="Please provide a detailed reason..." oninput="updateRejectEmailPreview()"></textarea>
+                </div>
+                
+                <div class="email-preview">
+                    <h5><i class="fas fa-envelope"></i> Rejection Email Preview</h5>
+                    <div class="email-content" id="rejectEmailContent"></div>
+                </div>
+                
+                <p style="font-size: 13px; color: var(--gray-500); margin-top: 10px;">
+                    <i class="fas fa-info-circle"></i> The doctor will receive an email with this reason.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rejectDoctorModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmRejectDoctor()">
+                    <i class="fas fa-times-circle"></i> Reject & Send Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-trash-alt" style="color: var(--danger-500);"></i> Confirm Delete</h3>
+                <button class="close-btn" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage">Are you sure you want to delete this item?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash-alt"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let token = localStorage.getItem('neuralcare_token') || localStorage.getItem('token');
+        let userRole = localStorage.getItem('user_role');
+        let currentSection = 'dashboard';
+        let currentDeleteId = null;
+        let currentDeleteType = null;
+        let currentVerifyId = null;
+        let currentRejectId = null;
+        let currentPatientId = null;
+        let currentPatientEmail = null;
+        let currentPatientName = null;
+        let currentDoctorId = null;
+        let currentDoctorData = null;
+        const API_URL = ''; // Empty for relative URLs
+
+        // Check authentication
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        if (userRole !== 'admin') {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Initialize
+        window.addEventListener('load', async () => {
+            await loadAdminData();
+            await loadDashboardData();
+            await loadPatients();
+            await loadDoctors();
+            await loadVerifications();
+            await loadPayments();
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+        });
+
+        // Show toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = message;
+            toast.className = `toast ${type}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('menuOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Update date
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDate').innerHTML = now.toLocaleString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        // Show section
+        function showSection(section) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            document.querySelectorAll('.main-content > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(section + 'Section').classList.remove('hidden');
+            currentSection = section;
+            
+            if (window.innerWidth <= 768) toggleSidebar();
+            
+            if (section === 'patients') loadPatients();
+            else if (section === 'doctors') loadDoctors();
+            else if (section === 'verifications') loadVerifications();
+            else if (section === 'payments') loadPayments();
+            else if (section === 'dashboard') refreshDashboard();
+        }
+
+        // API Call Helper
+        async function apiCall(endpoint, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    ...defaultOptions,
+                    ...options
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'API call failed');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                showToast(error.message || 'Network error', 'error');
+                throw error;
+            }
+        }
+
+        // Load admin data
+        async function loadAdminData() {
+            try {
+                const data = await apiCall('/api/auth/me');
+                if (data.success) {
+                    document.getElementById('adminName').textContent = data.user.name || 'Admin';
+                    document.getElementById('adminEmail').textContent = data.user.email;
+                    document.getElementById('adminAvatar').textContent = (data.user.name || 'A')[0];
+                }
+            } catch (error) {
+                console.error('Error loading admin:', error);
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                // Load users data
+                const usersData = await apiCall('/api/admin/users');
+                
+                if (usersData.success) {
+                    document.getElementById('totalPatients').textContent = usersData.totalPatients || 0;
+                    document.getElementById('totalDoctors').textContent = usersData.totalDoctors || 0;
+                    document.getElementById('pendingDoctors').innerHTML = `${usersData.pendingDoctors || 0} pending`;
+                    document.getElementById('pendingCount').textContent = usersData.pendingDoctors || 0;
+                }
+
+                // Load payments data
+                const paymentsData = await apiCall('/api/admin/payments');
+                
+                if (paymentsData.success) {
+                    document.getElementById('totalPayments').textContent = paymentsData.totalPayments || 0;
+                    document.getElementById('totalRevenue').textContent = '₹' + (paymentsData.totalRevenue || 0).toLocaleString();
+                    document.getElementById('completedPayments').innerHTML = `${paymentsData.completedPayments || 0} completed`;
+                }
+
+                // Load consultations for activity
+                const consData = await apiCall('/api/admin/consultations');
+                
+                updateActivityFeed(usersData, paymentsData, consData);
+
+            } catch (error) {
+                console.error('Dashboard error:', error);
+            }
+        }
+
+        // Update activity feed
+        function updateActivityFeed(usersData, paymentsData, consData) {
+            const activities = [];
+            
+            if (usersData?.patients) {
+                usersData.patients.slice(0, 3).forEach(p => activities.push({
+                    time: new Date(p.createdAt).toLocaleString(),
+                    user: p.name,
+                    action: 'Patient Registered',
+                    details: p.email,
+                    status: p.emailVerified ? 'verified' : 'pending'
+                }));
+            }
+            
+            if (usersData?.doctors) {
+                usersData.doctors.slice(0, 3).forEach(d => activities.push({
+                    time: new Date(d.createdAt).toLocaleString(),
+                    user: `Dr. ${d.name}`,
+                    action: 'Doctor Registered',
+                    details: d.specialization || 'General',
+                    status: d.verificationStatus || 'pending'
+                }));
+            }
+            
+            if (paymentsData?.payments) {
+                paymentsData.payments.slice(0, 3).forEach(p => activities.push({
+                    time: new Date(p.createdAt).toLocaleString(),
+                    user: p.userId || 'User',
+                    action: p.type === 'doctor_subscription' ? 'Subscription' : 'Consultation',
+                    details: `₹${p.amount}`,
+                    status: p.status
+                }));
+            }
+            
+            activities.sort((a, b) => new Date(b.time) - new Date(a.time));
+            
+            const tbody = document.getElementById('activityList');
+            if (activities.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><i class="fas fa-history"></i><p>No activities</p></td></tr>';
+            } else {
+                tbody.innerHTML = activities.slice(0, 5).map(a => `
+                    <tr>
+                        <td>${a.time}</td>
+                        <td>${a.user}</td>
+                        <td>${a.action}</td>
+                        <td>${a.details}</td>
+                        <td><span class="status-badge status-${a.status}">${a.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            // Add search functionality
+            document.getElementById('activitySearch').addEventListener('input', function(e) {
+                const search = e.target.value.toLowerCase();
+                document.querySelectorAll('#activityList tr').forEach(row => {
+                    if (row.querySelector('td')) {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(search) ? '' : 'none';
+                    }
+                });
+            });
+        }
+
+        // Refresh dashboard
+        function refreshDashboard() {
+            showToast('Refreshing dashboard...', 'info');
+            loadDashboardData();
+        }
+
+        // Load patients with real data
+        async function loadPatients() {
+            try {
+                const tbody = document.getElementById('patientsList');
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;"><div class="loader"></div></td></tr>';
+                
+                const data = await apiCall('/api/admin/users');
+                
+                if (data.success && data.patients) {
+                    if (data.patients.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-users"></i><p>No patients</p></td></tr>';
+                    } else {
+                        tbody.innerHTML = data.patients.map((p, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${p.name}</td>
+                                <td>${p.email}</td>
+                                <td>${p.phone || '-'}</td>
+                                <td>${p.age || '-'}</td>
+                                <td>${p.gender || '-'}</td>
+                                <td>${new Date(p.createdAt).toLocaleDateString()}</td>
+                                <td><span class="status-badge status-${p.emailVerified ? 'verified' : 'pending'}">${p.emailVerified ? 'Verified' : 'Pending'}</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-view" onclick="viewPatientDetails('${p._id}')"><i class="fas fa-eye"></i> View & Chats</button>
+                                        <button class="action-btn btn-edit" onclick="editPatient('${p._id}', '${p.name}', '${p.email}', '${p.phone || ''}', '${p.age || ''}', '${p.gender || ''}', '${p.address || ''}')"><i class="fas fa-edit"></i> Edit</button>
+                                        ${!p.emailVerified ? `
+                                            <button class="action-btn btn-verify" onclick="openPatientApprovalModal('${p._id}', '${p.name}', '${p.email}')"><i class="fas fa-check"></i> Approve</button>
+                                            <button class="action-btn btn-reject" onclick="openPatientRejectionModal('${p._id}', '${p.name}', '${p.email}')"><i class="fas fa-times"></i> Reject</button>
+                                        ` : ''}
+                                        <button class="action-btn btn-delete" onclick="openDeleteModal('patient', '${p._id}', '${p.name}')"><i class="fas fa-trash"></i> Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+                
+                // Add search functionality
+                document.getElementById('patientSearch').oninput = function(e) {
+                    const search = e.target.value.toLowerCase();
+                    document.querySelectorAll('#patientsList tr').forEach(row => {
+                        if (row.querySelector('td')) {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(search) ? '' : 'none';
+                        }
+                    });
+                };
+            } catch (error) {
+                console.error('Error loading patients:', error);
+                document.getElementById('patientsList').innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error loading patients</p></td></tr>';
+            }
+        }
+
+        // Open patient approval modal
+        function openPatientApprovalModal(id, name, email) {
+            currentPatientId = id;
+            currentPatientName = name;
+            currentPatientEmail = email;
+            
+            const detailsHtml = `
+                <div style="background: var(--gray-50); padding: 15px; border-radius: var(--radius); margin-bottom: 20px;">
+                    <p><strong>Name:</strong> ${name}</p>
+                    <p><strong>Email:</strong> ${email}</p>
+                </div>
+            `;
+            document.getElementById('patientApprovalDetails').innerHTML = detailsHtml;
+            
+            updatePatientApprovalEmailPreview();
+            openModal('patientApprovalModal');
+        }
+
+        // Update patient approval email preview
+        function updatePatientApprovalEmailPreview() {
+            const additionalMsg = document.getElementById('approvalMessage')?.value || '';
+            const emailHtml = `
+                <p><strong>To:</strong> ${currentPatientEmail}</p>
+                <p><strong>Subject:</strong> ✅ Your NeuralCare Patient Account is Approved!</p>
+                <p>Dear ${currentPatientName},</p>
+                <p>Congratulations! Your patient account has been approved by our admin team.</p>
+                <p>You can now log in and access all features:</p>
+                <ul>
+                    <li>💬 AI Chat Support - Talk to our AI about anything</li>
+                    <li>😊 Mood Tracking - Track your daily emotions</li>
+                    <li>📝 Journal - Write down your thoughts</li>
+                    <li>📊 Self Assessment - Take mental health assessments</li>
+                    <li>👨‍⚕️ Book Consultations - Connect with doctors</li>
+                </ul>
+                ${additionalMsg ? `<p><strong>Admin Message:</strong> ${additionalMsg}</p>` : ''}
+                <p><a href="http://localhost:3000/dashboard.html" style="background: #6366f1; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Go to Dashboard</a></p>
+                <p style="margin-top: 20px; font-size: 12px; color: #666;">This is an automated message from NeuralCare. Please do not reply to this email.</p>
+            `;
+            document.getElementById('approvalEmailContent').innerHTML = emailHtml;
+        }
+
+        // Confirm patient approval
+        async function confirmPatientApproval() {
+            const additionalMsg = document.getElementById('approvalMessage')?.value || '';
+            
+            try {
+                // Update patient verification status
+                const response = await apiCall(`/api/admin/verify-patient/${currentPatientId}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ message: additionalMsg })
+                });
+
+                if (response.success) {
+                    showToast(`Patient ${currentPatientName} approved! Email sent.`, 'success');
+                    closeModal('patientApprovalModal');
+                    document.getElementById('approvalMessage').value = '';
+                    loadPatients();
+                }
+            } catch (error) {
+                console.error('Error approving patient:', error);
+                showToast('Failed to approve patient', 'error');
+            }
+        }
+
+        // Open patient rejection modal
+        function openPatientRejectionModal(id, name, email) {
+            currentPatientId = id;
+            currentPatientName = name;
+            currentPatientEmail = email;
+            
+            const detailsHtml = `
+                <div style="background: var(--gray-50); padding: 15px; border-radius: var(--radius); margin-bottom: 20px;">
+                    <p><strong>Name:</strong> ${name}</p>
+                    <p><strong>Email:</strong> ${email}</p>
+                </div>
+            `;
+            document.getElementById('patientRejectionDetails').innerHTML = detailsHtml;
+            
+            updatePatientRejectionEmailPreview();
+            openModal('patientRejectionModal');
+        }
+
+        // Update patient rejection email preview
+        function updatePatientRejectionEmailPreview() {
+            const reason = document.getElementById('patientRejectReason')?.value || '';
+            const emailHtml = `
+                <p><strong>To:</strong> ${currentPatientEmail}</p>
+                <p><strong>Subject:</strong> ⚠️ Your NeuralCare Patient Account Application</p>
+                <p>Dear ${currentPatientName},</p>
+                <p>We regret to inform you that your patient account application could not be approved at this time.</p>
+                <p><strong>Reason for Rejection:</strong> ${reason || 'Not specified'}</p>
+                <p>If you believe this is a mistake or need assistance, please contact our support team at support@neuralcare.com</p>
+                <p style="margin-top: 20px; font-size: 12px; color: #666;">This is an automated message from NeuralCare. Please do not reply to this email.</p>
+            `;
+            document.getElementById('patientRejectionEmailContent').innerHTML = emailHtml;
+        }
+
+        // Confirm patient rejection
+        async function confirmPatientRejection() {
+            const reason = document.getElementById('patientRejectReason').value.trim();
+            if (!reason) {
+                showToast('Please provide a rejection reason', 'warning');
+                return;
+            }
+
+            try {
+                const response = await apiCall(`/api/admin/reject-patient/${currentPatientId}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ reason })
+                });
+
+                if (response.success) {
+                    showToast(`Patient ${currentPatientName} rejected. Email sent.`, 'warning');
+                    closeModal('patientRejectionModal');
+                    document.getElementById('patientRejectReason').value = '';
+                    loadPatients();
+                }
+            } catch (error) {
+                console.error('Error rejecting patient:', error);
+                showToast('Failed to reject patient', 'error');
+            }
+        }
+
+        // Open add patient modal
+        function openAddPatientModal() {
+            document.getElementById('patientFormTitle').textContent = 'Add Patient';
+            document.getElementById('patientId').value = '';
+            document.getElementById('patientName').value = '';
+            document.getElementById('patientEmail').value = '';
+            document.getElementById('patientPhone').value = '';
+            document.getElementById('patientAge').value = '';
+            document.getElementById('patientGender').value = 'Male';
+            document.getElementById('patientAddress').value = '';
+            document.getElementById('patientPassword').value = '';
+            openModal('patientFormModal');
+        }
+
+        // Edit patient
+        function editPatient(id, name, email, phone, age, gender, address) {
+            document.getElementById('patientFormTitle').textContent = 'Edit Patient';
+            document.getElementById('patientId').value = id;
+            document.getElementById('patientName').value = name;
+            document.getElementById('patientEmail').value = email;
+            document.getElementById('patientPhone').value = phone || '';
+            document.getElementById('patientAge').value = age || '';
+            document.getElementById('patientGender').value = gender || 'Male';
+            document.getElementById('patientAddress').value = address || '';
+            document.getElementById('patientPassword').value = '';
+            openModal('patientFormModal');
+        }
+
+        // Save patient (add or edit)
+        async function savePatient() {
+            const id = document.getElementById('patientId').value;
+            const patientData = {
+                name: document.getElementById('patientName').value,
+                email: document.getElementById('patientEmail').value,
+                phone: document.getElementById('patientPhone').value,
+                age: document.getElementById('patientAge').value,
+                gender: document.getElementById('patientGender').value,
+                address: document.getElementById('patientAddress').value
+            };
+
+            const password = document.getElementById('patientPassword').value;
+            if (password) {
+                patientData.password = password;
+            }
+
+            if (!patientData.name || !patientData.email) {
+                showToast('Name and Email are required', 'error');
+                return;
+            }
+
+            try {
+                let response;
+                if (id) {
+                    // Edit existing
+                    response = await apiCall(`/api/admin/user/patient/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(patientData)
+                    });
+                } else {
+                    // Add new
+                    response = await apiCall('/api/auth/patient-signup', {
+                        method: 'POST',
+                        body: JSON.stringify(patientData)
+                    });
+                }
+
+                if (response.success) {
+                    showToast(id ? 'Patient updated successfully' : 'Patient added successfully', 'success');
+                    closeModal('patientFormModal');
+                    loadPatients();
+                }
+            } catch (error) {
+                console.error('Error saving patient:', error);
+            }
+        }
+
+        // View patient details with chat history - FIXED VERSION
+        async function viewPatientDetails(patientId) {
+            try {
+                document.getElementById('chatLoader').style.display = 'block';
+                document.getElementById('patientChatHistory').innerHTML = '';
+                
+                // Get patient details
+                const patientData = await apiCall(`/api/admin/user/patient/${patientId}`);
+                
+                if (patientData.success) {
+                    const p = patientData.user;
+                    const detailsHtml = `
+                        <div class="patient-details-grid">
+                            <div class="detail-item"><label>Name</label><div class="value">${p.name}</div></div>
+                            <div class="detail-item"><label>Email</label><div class="value">${p.email}</div></div>
+                            <div class="detail-item"><label>Phone</label><div class="value">${p.phone || '-'}</div></div>
+                            <div class="detail-item"><label>Age/Gender</label><div class="value">${p.age || '-'} / ${p.gender || '-'}</div></div>
+                            <div class="detail-item"><label>Address</label><div class="value">${p.address || '-'}</div></div>
+                            <div class="detail-item"><label>Member Since</label><div class="value">${new Date(p.createdAt).toLocaleDateString()}</div></div>
+                            <div class="detail-item"><label>Email Verified</label><div class="value">${p.emailVerified ? '✅ Yes' : '❌ No'}</div></div>
+                            <div class="detail-item"><label>Total Chats</label><div class="value" id="totalChats">Loading...</div></div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('patientDetailsContent').innerHTML = detailsHtml;
+                    
+                    // Get chat history - FIX: Use multiple approaches to fetch chat history
+                    await loadPatientChatHistory(patientId, p.email);
+                    
+                    openModal('viewPatientModal');
+                }
+            } catch (error) {
+                console.error('Error viewing patient:', error);
+                showToast('Failed to load patient details', 'error');
+                document.getElementById('chatLoader').style.display = 'none';
+            }
+        }
+
+        // Load patient chat history - FIXED VERSION
+        async function loadPatientChatHistory(patientId, patientEmail) {
+            try {
+                let chatHistory = [];
+                let success = false;
+                
+                // Approach 1: Try the dedicated chat history endpoint with patientId
+                try {
+                    console.log('Fetching chat history for patient ID:', patientId);
+                    const response = await fetch(`/api/chat/history?userId=${patientId}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success && data.chats) {
+                            chatHistory = data.chats;
+                            success = true;
+                            console.log(`Found ${chatHistory.length} chats via ID`);
+                        }
+                    }
+                } catch (e) {
+                    console.log('Approach 1 failed:', e.message);
+                }
+                
+                // Approach 2: If no chats found, try using email
+                if (!success && patientEmail) {
+                    try {
+                        console.log('Trying with email:', patientEmail);
+                        const response = await fetch(`/api/chat/history?userId=${patientEmail}`, {
+                            headers: {
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success && data.chats) {
+                                chatHistory = data.chats;
+                                success = true;
+                                console.log(`Found ${chatHistory.length} chats via email`);
+                            }
+                        }
+                    } catch (e) {
+                        console.log('Approach 2 failed:', e.message);
+                    }
+                }
+                
+                // Approach 3: Try to get chats from patient's own data
+                if (!success) {
+                    try {
+                        const response = await fetch(`/api/patient/${patientId}`, {
+                            headers: {
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success && data.chats) {
+                                chatHistory = data.chats;
+                                success = true;
+                                console.log(`Found ${chatHistory.length} chats via patient endpoint`);
+                            }
+                        }
+                    } catch (e) {
+                        console.log('Approach 3 failed:', e.message);
+                    }
+                }
+                
+                // Update total chats count
+                document.getElementById('totalChats').textContent = chatHistory.length;
+                
+                // Display chat history
+                if (chatHistory.length === 0) {
+                    document.getElementById('patientChatHistory').innerHTML = '<p style="text-align: center; color: var(--gray-500); padding: 20px;">No chat history available</p>';
+                } else {
+                    // Sort chats by date (oldest first for conversation flow)
+                    chatHistory.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                    
+                    // Group chats by date
+                    const groupedChats = {};
+                    chatHistory.forEach(chat => {
+                        const date = new Date(chat.createdAt).toLocaleDateString();
+                        if (!groupedChats[date]) {
+                            groupedChats[date] = [];
+                        }
+                        groupedChats[date].push(chat);
+                    });
+                    
+                    let chatHtml = '';
+                    for (const [date, chats] of Object.entries(groupedChats)) {
+                        chatHtml += `<h5 style="margin: 15px 0 10px; color: var(--gray-600);">${date}</h5>`;
+                        chats.forEach(chat => {
+                            // Determine if it's user message or AI response
+                            const isUserMessage = chat.userRole === 'patient' || chat.userId === patientId;
+                            chatHtml += `
+                                <div class="chat-message ${isUserMessage ? 'user' : 'bot'}">
+                                    <div class="chat-message-header">
+                                        <span>${isUserMessage ? '👤 Patient' : '🤖 AI Assistant'}</span>
+                                        <span>${new Date(chat.createdAt).toLocaleTimeString()}</span>
+                                    </div>
+                                    <div class="chat-message-content">
+                                        <strong>${isUserMessage ? 'Message:' : 'Response:'}</strong><br>
+                                        ${isUserMessage ? chat.message || chat.text : chat.response || chat.message || chat.text}
+                                    </div>
+                                    ${chat.rating ? `<div class="rating-stars">${'⭐'.repeat(chat.rating)}</div>` : ''}
+                                    ${chat.sentiment ? `<span class="message-rating">Sentiment: ${chat.sentiment}</span>` : ''}
+                                </div>
+                            `;
+                        });
+                    }
+                    document.getElementById('patientChatHistory').innerHTML = chatHtml;
+                }
+            } catch (e) {
+                console.error('Error loading chat history:', e);
+                document.getElementById('patientChatHistory').innerHTML = '<p style="text-align: center; color: var(--gray-500); padding: 20px;">Error loading chat history</p>';
+            } finally {
+                document.getElementById('chatLoader').style.display = 'none';
+            }
+        }
+
+        // Refresh chat history
+        function refreshChatHistory() {
+            if (currentPatientId) {
+                document.getElementById('chatLoader').style.display = 'block';
+                // Get patient email from the stored data or fetch again
+                apiCall(`/api/admin/user/patient/${currentPatientId}`).then(data => {
+                    if (data.success) {
+                        loadPatientChatHistory(currentPatientId, data.user.email);
+                    }
+                }).catch(() => {
+                    loadPatientChatHistory(currentPatientId, null);
+                });
+                showToast('Refreshing chat history...', 'info');
+            }
+        }
+
+        // Load doctors with real data
+        async function loadDoctors() {
+            try {
+                const tbody = document.getElementById('doctorsList');
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;"><div class="loader"></div></td></tr>';
+                
+                const data = await apiCall('/api/admin/users');
+                
+                if (data.success && data.doctors) {
+                    if (data.doctors.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-user-md"></i><p>No doctors</p></td></tr>';
+                    } else {
+                        tbody.innerHTML = data.doctors.map((d, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>Dr. ${d.name}</td>
+                                <td>${d.specialization || 'General'}</td>
+                                <td>${d.email}</td>
+                                <td>${d.phone || '-'}</td>
+                                <td>${d.experience || 0} years</td>
+                                <td>₹${d.consultationFee || 500}</td>
+                                <td><span class="status-badge status-${d.verificationStatus || 'pending'}">${d.verificationStatus || 'Pending'}</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-view" onclick="viewDoctorDetails('${d._id}')"><i class="fas fa-eye"></i> View</button>
+                                        <button class="action-btn btn-edit" onclick="editDoctor('${d._id}', '${d.name}', '${d.specialization || ''}', '${d.email}', '${d.phone || ''}', '${d.experience || 0}', '${d.qualification || ''}', '${d.consultationFee || 500}')"><i class="fas fa-edit"></i> Edit</button>
+                                        ${d.verificationStatus === 'pending' ? `
+                                            <button class="action-btn btn-verify" onclick="openVerifyModal('${d._id}', '${d.transactionId || 'N/A'}', '${d.name}', '${d.email}')"><i class="fas fa-check"></i> Accept</button>
+                                            <button class="action-btn btn-reject" onclick="openRejectModal('${d._id}', '${d.name}', '${d.email}')"><i class="fas fa-times"></i> Reject</button>
+                                        ` : ''}
+                                        <button class="action-btn btn-delete" onclick="openDeleteModal('doctor', '${d._id}', 'Dr. ${d.name}')"><i class="fas fa-trash"></i> Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+                
+                // Add search functionality
+                document.getElementById('doctorSearch').oninput = function(e) {
+                    const search = e.target.value.toLowerCase();
+                    document.querySelectorAll('#doctorsList tr').forEach(row => {
+                        if (row.querySelector('td')) {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(search) ? '' : 'none';
+                        }
+                    });
+                };
+            } catch (error) {
+                console.error('Error loading doctors:', error);
+                document.getElementById('doctorsList').innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error loading doctors</p></td></tr>';
+            }
+        }
+
+        // Open add doctor modal
+        function openAddDoctorModal() {
+            document.getElementById('doctorFormTitle').textContent = 'Add Doctor';
+            document.getElementById('doctorId').value = '';
+            document.getElementById('doctorName').value = '';
+            document.getElementById('doctorSpecialization').value = '';
+            document.getElementById('doctorExperience').value = '';
+            document.getElementById('doctorEmail').value = '';
+            document.getElementById('doctorPhone').value = '';
+            document.getElementById('doctorQualification').value = '';
+            document.getElementById('doctorFee').value = '500';
+            document.getElementById('doctorPassword').value = '';
+            openModal('doctorFormModal');
+        }
+
+        // Edit doctor
+        function editDoctor(id, name, specialization, email, phone, experience, qualification, fee) {
+            document.getElementById('doctorFormTitle').textContent = 'Edit Doctor';
+            document.getElementById('doctorId').value = id;
+            document.getElementById('doctorName').value = name;
+            document.getElementById('doctorSpecialization').value = specialization || '';
+            document.getElementById('doctorExperience').value = experience || '';
+            document.getElementById('doctorEmail').value = email;
+            document.getElementById('doctorPhone').value = phone || '';
+            document.getElementById('doctorQualification').value = qualification || '';
+            document.getElementById('doctorFee').value = fee || 500;
+            document.getElementById('doctorPassword').value = '';
+            openModal('doctorFormModal');
+        }
+
+        // Save doctor (add or edit)
+        async function saveDoctor() {
+            const id = document.getElementById('doctorId').value;
+            const doctorData = {
+                name: document.getElementById('doctorName').value,
+                specialization: document.getElementById('doctorSpecialization').value,
+                experience: document.getElementById('doctorExperience').value,
+                email: document.getElementById('doctorEmail').value,
+                phone: document.getElementById('doctorPhone').value,
+                qualification: document.getElementById('doctorQualification').value,
+                consultationFee: document.getElementById('doctorFee').value,
+                role: 'doctor'
+            };
+
+            const password = document.getElementById('doctorPassword').value;
+            if (password) {
+                doctorData.password = password;
+            }
+
+            if (!doctorData.name || !doctorData.email) {
+                showToast('Name and Email are required', 'error');
+                return;
+            }
+
+            try {
+                let response;
+                if (id) {
+                    // Edit existing
+                    response = await apiCall(`/api/admin/user/doctor/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(doctorData)
+                    });
+                } else {
+                    // Add new
+                    response = await apiCall('/api/auth/doctor-register', {
+                        method: 'POST',
+                        body: JSON.stringify(doctorData)
+                    });
+                }
+
+                if (response.success) {
+                    showToast(id ? 'Doctor updated successfully' : 'Doctor added successfully', 'success');
+                    closeModal('doctorFormModal');
+                    loadDoctors();
+                }
+            } catch (error) {
+                console.error('Error saving doctor:', error);
+            }
+        }
+
+        // View doctor details with transactions
+        async function viewDoctorDetails(doctorId) {
+            try {
+                const doctorData = await apiCall(`/api/admin/user/doctor/${doctorId}`);
+                
+                if (doctorData.success) {
+                    currentDoctorId = doctorId;
+                    currentDoctorData = doctorData.user;
+                    const d = doctorData.user;
+                    
+                    const detailsHtml = `
+                        <div class="patient-details-grid">
+                            <div class="detail-item"><label>Name</label><div class="value">Dr. ${d.name}</div></div>
+                            <div class="detail-item"><label>Email</label><div class="value">${d.email}</div></div>
+                            <div class="detail-item"><label>Phone</label><div class="value">${d.phone || '-'}</div></div>
+                            <div class="detail-item"><label>Specialization</label><div class="value">${d.specialization || 'General'}</div></div>
+                            <div class="detail-item"><label>Experience</label><div class="value">${d.experience || 0} years</div></div>
+                            <div class="detail-item"><label>Qualification</label><div class="value">${d.qualification || '-'}</div></div>
+                            <div class="detail-item"><label>Fee</label><div class="value">₹${d.consultationFee || 500}</div></div>
+                        </div>
+                    `;
+                    
+                    const paymentHtml = `
+                        <div class="patient-details-grid">
+                            <div class="detail-item"><label>Transaction ID</label><div class="value transaction-id">${d.transactionId || 'N/A'}</div></div>
+                            <div class="detail-item"><label>Amount Paid</label><div class="value">₹${d.paymentAmount || 1999}</div></div>
+                            <div class="detail-item"><label>Payment Date</label><div class="value">${d.paymentDate ? new Date(d.paymentDate).toLocaleDateString() : 'N/A'}</div></div>
+                            <div class="detail-item"><label>Valid Until</label><div class="value">${d.validUntil ? new Date(d.validUntil).toLocaleDateString() : 'N/A'}</div></div>
+                            <div class="detail-item"><label>Payment Status</label><div class="value"><span class="status-badge status-${d.paymentStatus || 'pending'}">${d.paymentStatus || 'pending'}</span></div></div>
+                            <div class="detail-item"><label>Verification Status</label><div class="value"><span class="status-badge status-${d.verificationStatus || 'pending'}">${d.verificationStatus || 'pending'}</span></div></div>
+                        </div>
+                    `;
+                    
+                    const transactionHtml = `
+                        <div style="background: var(--gray-50); padding: 20px; border-radius: var(--radius);">
+                            <p><strong>Transaction Details:</strong></p>
+                            <p>Order ID: ${d.orderId || 'N/A'}</p>
+                            <p>Payment Method: UPI</p>
+                            <p>Bank Reference: ${d.bankReference || 'N/A'}</p>
+                            <p>Payment Screenshot: ${d.paymentScreenshot ? '✅ Available' : '❌ Not available'}</p>
+                            ${d.paymentScreenshot ? `<button class="btn btn-primary btn-sm" onclick="viewPaymentProof('${d.transactionId}', ${d.paymentAmount || 1999}, '${d.paymentDate}', '${d.name}', '${d.email}')"><i class="fas fa-eye"></i> View Screenshot</button>` : ''}
+                        </div>
+                    `;
+                    
+                    document.getElementById('doctorDetailsContent').innerHTML = detailsHtml;
+                    document.getElementById('doctorPaymentInfo').innerHTML = paymentHtml;
+                    document.getElementById('doctorTransactionDetails').innerHTML = transactionHtml;
+                    openModal('viewDoctorModal');
+                }
+            } catch (error) {
+                console.error('Error viewing doctor:', error);
+                showToast('Failed to load doctor details', 'error');
+            }
+        }
+
+        // View payment proof from doctor modal
+        function viewPaymentProofFromDoctor() {
+            if (currentDoctorData) {
+                viewPaymentProof(
+                    currentDoctorData.transactionId,
+                    currentDoctorData.paymentAmount || 1999,
+                    currentDoctorData.paymentDate,
+                    currentDoctorData.name,
+                    currentDoctorData.email
+                );
+                closeModal('viewDoctorModal');
+            }
+        }
+
+        // Load verifications
+        async function loadVerifications() {
+            try {
+                const tbody = document.getElementById('verificationsList');
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;"><div class="loader"></div></td></tr>';
+                
+                const data = await apiCall('/api/admin/doctors/pending');
+                
+                if (data.success) {
+                    const pending = data.doctors.filter(d => d.verificationStatus === 'pending' || d.verificationStatus === 'pending_admin');
+                    
+                    document.getElementById('pendingVerifications').textContent = `${pending.length} Pending`;
+                    document.getElementById('pendingCount').textContent = pending.length;
+                    
+                    if (pending.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-check-circle"></i><p>No pending verifications</p></td></tr>';
+                    } else {
+                        tbody.innerHTML = pending.map((d, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>Dr. ${d.name}</td>
+                                <td>${d.specialization || 'General'}</td>
+                                <td>${d.email}</td>
+                                <td><span class="transaction-id">${d.transactionId || 'N/A'}</span></td>
+                                <td>₹${d.paymentAmount || 1999}</td>
+                                <td>
+                                    <div class="payment-proof-thumb" onclick="viewPaymentProof('${d.transactionId}', ${d.paymentAmount || 1999}, '${new Date(d.createdAt).toLocaleDateString()}', '${d.name}', '${d.email}')">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                </td>
+                                <td>${new Date(d.createdAt).toLocaleDateString()}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn btn-verify" onclick="openVerifyModal('${d._id}', '${d.transactionId}', '${d.name}', '${d.email}')"><i class="fas fa-check"></i> Accept</button>
+                                        <button class="action-btn btn-reject" onclick="openRejectModal('${d._id}', '${d.name}', '${d.email}')"><i class="fas fa-times"></i> Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading verifications:', error);
+                document.getElementById('verificationsList').innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error loading verifications</p></td></tr>';
+            }
+        }
+
+        // Load payments
+        async function loadPayments() {
+            try {
+                document.getElementById('totalPaymentsCount').innerHTML = '<div class="loader loader-sm"></div>';
+                document.getElementById('totalRevenueAmount').innerHTML = '<div class="loader loader-sm"></div>';
+                document.getElementById('completedPaymentsCount').innerHTML = '<div class="loader loader-sm"></div>';
+                document.getElementById('pendingPaymentsCount').innerHTML = '<div class="loader loader-sm"></div>';
+                
+                const tbody = document.getElementById('paymentsList');
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;"><div class="loader"></div></td></tr>';
+                
+                const data = await apiCall('/api/admin/payments');
+                
+                if (data.success) {
+                    document.getElementById('totalPaymentsCount').textContent = data.totalPayments || 0;
+                    document.getElementById('totalRevenueAmount').textContent = '₹' + (data.totalRevenue || 0).toLocaleString();
+                    document.getElementById('completedPaymentsCount').textContent = data.completedPayments || 0;
+                    document.getElementById('pendingPaymentsCount').textContent = data.pendingPayments || 0;
+
+                    if (data.payments.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-credit-card"></i><p>No payments</p></td></tr>';
+                    } else {
+                        tbody.innerHTML = data.payments.map(p => `
+                            <tr>
+                                <td>${p.orderId || 'N/A'}</td>
+                                <td>${p.userId || 'N/A'}</td>
+                                <td>${p.type || 'N/A'}</td>
+                                <td>₹${p.amount || 0}</td>
+                                <td><span class="status-badge status-${p.status}">${p.status}</span></td>
+                                <td>${new Date(p.createdAt).toLocaleDateString()}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                // Add search functionality
+                document.getElementById('paymentSearch').oninput = function(e) {
+                    const search = e.target.value.toLowerCase();
+                    document.querySelectorAll('#paymentsList tr').forEach(row => {
+                        if (row.querySelector('td')) {
+                            const text = row.textContent.toLowerCase();
+                            row.style.display = text.includes(search) ? '' : 'none';
+                        }
+                    });
+                };
+            } catch (error) {
+                console.error('Error loading payments:', error);
+                document.getElementById('paymentsList').innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error loading payments</p></td></tr>';
+            }
+        }
+
+        // View payment proof with doctor details
+        function viewPaymentProof(transactionId, amount, date, doctorName, doctorEmail) {
+            // In real app, you would fetch the actual image URL from server
+            document.getElementById('paymentProofImage').src = `/api/payment/proof/${transactionId}`;
+            document.getElementById('proofTransactionId').textContent = transactionId;
+            document.getElementById('proofAmount').textContent = amount;
+            document.getElementById('proofDate').textContent = date || new Date().toLocaleDateString();
+            document.getElementById('proofDoctorName').textContent = doctorName || 'N/A';
+            document.getElementById('proofDoctorEmail').textContent = doctorEmail || 'N/A';
+            openModal('paymentProofModal');
+        }
+
+        // Download payment proof
+        function downloadPaymentProof() {
+            const link = document.createElement('a');
+            link.href = document.getElementById('paymentProofImage').src;
+            link.download = `payment_proof_${document.getElementById('proofTransactionId').textContent}.jpg`;
+            link.click();
+        }
+
+        // Open verify modal with email preview
+        function openVerifyModal(id, transactionId, doctorName, doctorEmail) {
+            currentVerifyId = id;
+            document.getElementById('verifyTransactionId').textContent = `Transaction ID: ${transactionId}`;
+            
+            updateVerifyEmailPreview(doctorName, doctorEmail);
+            
+            // Add input listener for additional message
+            document.getElementById('verifyMessage').addEventListener('input', function() {
+                updateVerifyEmailPreview(doctorName, doctorEmail);
+            });
+            
+            openModal('verifyDoctorModal');
+        }
+
+        function updateVerifyEmailPreview(doctorName, doctorEmail) {
+            const additionalMsg = document.getElementById('verifyMessage')?.value || '';
+            const validUntil = new Date(Date.now() + 365*24*60*60*1000).toLocaleDateString();
+            
+            const emailHtml = `
+                <p><strong>To:</strong> ${doctorEmail}</p>
+                <p><strong>Subject:</strong> ✅ Your NeuralCare Doctor Account is Verified!</p>
+                <p>Dear Dr. ${doctorName},</p>
+                <p>Congratulations! Your payment has been verified and your account is now active.</p>
+                <p><strong>Account Details:</strong></p>
+                <ul>
+                    <li>Transaction ID: ${document.getElementById('verifyTransactionId').textContent}</li>
+                    <li>Valid Until: ${validUntil}</li>
+                    <li>Account Type: Doctor Premium (1 Year)</li>
+                </ul>
+                <p>You can now log in and start accepting patients:</p>
+                <p><a href="http://localhost:3000/doctor-dashboard.html" style="background: #10b981; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Go to Dashboard</a></p>
+                ${additionalMsg ? `<p><strong>Admin Message:</strong> ${additionalMsg}</p>` : ''}
+                <p style="margin-top: 20px; font-size: 12px; color: #666;">This is an automated message from NeuralCare. Please do not reply to this email.</p>
+            `;
+            document.getElementById('verifyEmailContent').innerHTML = emailHtml;
+        }
+
+        // Confirm verify
+        async function confirmVerifyDoctor() {
+            const additionalMsg = document.getElementById('verifyMessage')?.value || '';
+            
+            try {
+                const response = await apiCall(`/api/admin/verify-doctor/${currentVerifyId}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ message: additionalMsg })
+                });
+
+                if (response.success) {
+                    showToast('Doctor verified! Email sent successfully.', 'success');
+                    closeModal('verifyDoctorModal');
+                    document.getElementById('verifyMessage').value = '';
+                    loadVerifications();
+                    loadDoctors();
+                }
+            } catch (error) {
+                console.error('Error verifying doctor:', error);
+            }
+        }
+
+        // Open reject modal with email preview
+        function openRejectModal(id, doctorName, doctorEmail) {
+            currentRejectId = id;
+            
+            // Update email preview on reason change
+            document.getElementById('rejectReason').addEventListener('input', function() {
+                updateRejectEmailPreview(doctorName, doctorEmail);
+            });
+            
+            // Initial preview
+            updateRejectEmailPreview(doctorName, doctorEmail);
+            
+            openModal('rejectDoctorModal');
+        }
+
+        function updateRejectEmailPreview(doctorName, doctorEmail) {
+            const reason = document.getElementById('rejectReason').value;
+            const emailHtml = `
+                <p><strong>To:</strong> ${doctorEmail}</p>
+                <p><strong>Subject:</strong> ❌ Doctor Application Rejected - NeuralCare</p>
+                <p>Dear ${doctorName},</p>
+                <p>Thank you for your interest in joining NeuralCare as a doctor.</p>
+                <p>After careful review, we regret to inform you that your application has not been approved at this time.</p>
+                <p><strong>Rejection Reason:</strong> ${reason || 'Application did not meet our requirements'}</p>
+                <p><strong>Refund Information:</strong></p>
+                <p>Your payment will be refunded within 5-7 business days to your original payment method.</p>
+                <p>If you believe this is a mistake or need assistance, please contact our support team.</p>
+                <p style="margin-top: 20px; font-size: 12px; color: #666;">This is an automated message from NeuralCare. Please do not reply to this email.</p>
+            `;
+            document.getElementById('rejectEmailContent').innerHTML = emailHtml;
+        }
+
+        // Confirm reject
+        async function confirmRejectDoctor() {
+            const reason = document.getElementById('rejectReason').value.trim();
+            if (!reason) {
+                showToast('Please provide a reason', 'warning');
+                return;
+            }
+
+            try {
+                const response = await apiCall(`/api/admin/reject-doctor/${currentRejectId}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ reason })
+                });
+
+                if (response.success) {
+                    showToast('Doctor rejected. Email sent.', 'warning');
+                    closeModal('rejectDoctorModal');
+                    document.getElementById('rejectReason').value = '';
+                    loadVerifications();
+                    loadDoctors();
+                }
+            } catch (error) {
+                console.error('Error rejecting doctor:', error);
+            }
+        }
+
+        // Open delete modal
+        function openDeleteModal(type, id, name) {
+            currentDeleteId = id;
+            currentDeleteType = type;
+            document.getElementById('deleteMessage').textContent = `Are you sure you want to delete ${name}? This action cannot be undone.`;
+            openModal('deleteModal');
+        }
+
+        // Confirm delete
+        async function confirmDelete() {
+            try {
+                const response = await apiCall(`/api/admin/user/${currentDeleteType}/${currentDeleteId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.success) {
+                    showToast(`${currentDeleteType === 'patient' ? 'Patient' : 'Doctor'} deleted successfully`, 'success');
+                    closeModal('deleteModal');
+                    
+                    if (currentDeleteType === 'patient') {
+                        loadPatients();
+                    } else {
+                        loadDoctors();
+                        loadVerifications();
+                    }
+                }
+            } catch (error) {
+                console.error('Error deleting:', error);
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await apiCall('/api/auth/logout', {
+                    method: 'POST',
+                    body: JSON.stringify({ token })
+                });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('menuOverlay').classList.remove('active');
+            }
+        });
+
+        // Close sidebar when clicking on overlay
+        document.getElementById('menuOverlay').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('open');
+            this.classList.remove('active');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralCare · AI Face & Voice Mood Analysis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 { color: #333; margin-bottom: 5px; font-size: 22px; text-align: center; }
+        .subtitle { color: #666; text-align: center; margin-bottom: 15px; font-size: 13px; }
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .status-item.active { background: #d1fae5; color: #059669; }
+        .status-item.inactive { background: #f3f4f6; color: #9ca3af; }
+        .status-item.error { background: #fee2e2; color: #dc2626; }
+        video {
+            width: 100%;
+            max-width: 350px;
+            border-radius: 12px;
+            border: 3px solid #6366f1;
+            background: #000;
+            display: block;
+            margin: 0 auto 15px;
+        }
+        .face-status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .face-status.detected { background: #d1fae5; color: #059669; border: 2px solid #10b981; }
+        .face-status.waiting { background: #fef3c7; color: #d97706; border: 2px solid #f59e0b; }
+        .face-status.error { background: #fee2e2; color: #dc2626; border: 2px solid #ef4444; }
+        .emotions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .emotion-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        .emotion-card .emoji { font-size: 24px; margin-bottom: 5px; }
+        .emotion-card .label { font-size: 11px; color: #666; }
+        .emotion-card .value { font-size: 18px; font-weight: 600; color: #333; }
+        .emotion-card .bar {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        .emotion-card .bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+        .verdict {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .verdict .mood { font-size: 50px; margin-bottom: 5px; }
+        .verdict h2 { font-size: 20px; margin-bottom: 5px; }
+        .verdict p { font-size: 13px; opacity: 0.9; }
+        .transcript-box {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #666;
+            max-height: 50px;
+            overflow-y: auto;
+        }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-capture { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-chat { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .success-box {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            background: #d1fae5;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        .success-box .emoji { font-size: 40px; }
+        .success-box h3 { color: #059669; font-size: 16px; }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            background: #fef3c7;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .loading .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 NeuralCare AI Mood Analysis</h1>
+        <p class="subtitle">Face Expression + Voice Detection</p>
+        
+        <div class="loading" id="loadingBox">
+            <div class="spinner"></div>
+            <p>Loading AI face detection...</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item inactive" id="cameraStatus">
+                <span>📹</span> Camera
+            </div>
+            <div class="status-item inactive" id="faceStatus">
+                <span>👤</span> Face
+            </div>
+            <div class="status-item inactive" id="voiceStatus">
+                <span>🎤</span> Voice
+            </div>
+        </div>
+        
+        <video id="video" autoplay playsinline muted></video>
+        
+        <div class="face-status waiting" id="faceBox">
+            <span id="faceText">Point camera at your face...</span>
+        </div>
+        
+        <div class="emotions">
+            <div class="emotion-card">
+                <div class="emoji">😊</div>
+                <div class="value" id="happyVal">0%</div>
+                <div class="label">Happy</div>
+                <div class="bar"><div class="bar-fill" id="happyBar" style="width: 0%; background: #10b981;"></div></div>
+            </div>
+            <div class="emotion-card">
+                <div class="emoji">😢</div>
+                <div class="value" id="sadVal">0%</div>
+                <div class="label">Sad</div>
+                <div class="bar"><div class="bar-fill" id="sadBar" style="width: 0%; background: #6366f1;"></div></div>
+            </div>
+            <div class="emotion-card">
+                <div class="emoji">😰</div>
+                <div class="value" id="anxiousVal">0%</div>
+                <div class="label">Anxious</div>
+                <div class="bar"><div class="bar-fill" id="anxiousBar" style="width: 0%; background: #f59e0b;"></div></div>
+            </div>
+            <div class="emotion-card">
+                <div class="emoji">😠</div>
+                <div class="value" id="angryVal">0%</div>
+                <div class="label">Angry</div>
+                <div class="bar"><div class="bar-fill" id="angryBar" style="width: 0%; background: #ef4444;"></div></div>
+            </div>
+        </div>
+        
+        <div class="transcript-box">
+            <strong>Your speech:</strong> <span id="transcriptText">Start speaking...</span>
+        </div>
+        
+        <div class="verdict" id="verdictBox">
+            <div class="mood" id="finalMood">😐</div>
+            <h2 id="verdictTitle">Analyzing...</h2>
+            <p id="verdictText">Position your face in the camera.</p>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-capture" onclick="captureMood()">📸 Capture Mood</button>
+            <button class="btn btn-chat" onclick="goToChat()">💬 Talk to AI</button>
+        </div>
+        
+        <div class="success-box" id="successBox">
+            <div class="emoji" id="successEmoji">✅</div>
+            <h3>Mood Captured!</h3>
+            <p id="successTime"></p>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/face-api.min.js"></script>
+    <script>
+        let video, canvas, faceMatcher;
+        let isFaceDetected = false;
+        let isModelLoaded = false;
+        let recognition = null;
+        let transcript = '';
+        let expressions = { happy: 0, sad: 0, angry: 0, fearful: 0, neutral: 0, disgusted: 0, surprised: 0 };
+        
+        // Use local models
+        const MODEL_URL = '/models';
+        
+        async function init() {
+            video = document.getElementById('video');
+            console.log('Initializing face-api.js...');
+            
+            try {
+                const modelLoadPromise = faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                const exprLoadPromise = faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+                
+                await Promise.all([modelLoadPromise, exprLoadPromise]);
+                isModelLoaded = true;
+                console.log('✅ Face detection models loaded successfully');
+                document.getElementById('loadingBox').innerHTML = '<p style="color: #10b981;">✅ AI models loaded!</p>';
+            } catch (e) {
+                console.error('❌ Face API models failed to load:', e);
+                console.log('Attempting CDN fallback...');
+                
+                try {
+                    await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/tiny_face_detector');
+                    await faceapi.nets.faceExpressionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/face_expression');
+                    isModelLoaded = true;
+                    console.log('✅ CDN models loaded successfully');
+                    document.getElementById('loadingBox').innerHTML = '<p style="color: #10b981;">✅ AI models loaded from CDN!</p>';
+                } catch (cdnErr) {
+                    console.error('❌ CDN fallback also failed:', cdnErr);
+                    document.getElementById('loadingBox').innerHTML = '<p style="color: #f59e0b;">⚠️ Face detection unavailable - using voice analysis</p>';
+                }
+            }
+            
+            await startCamera();
+            startVoice();
+            detectLoop();
+        }
+        
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                document.getElementById('cameraStatus').className = 'status-item active';
+                document.getElementById('cameraStatus').innerHTML = '<span>📹</span> Camera ✓';
+            } catch (e) {
+                document.getElementById('cameraStatus').className = 'status-item error';
+                document.getElementById('cameraStatus').innerHTML = '<span>📹</span> Error';
+            }
+        }
+        
+        function startVoice() {
+            try {
+                navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SpeechRecognition) {
+                    recognition = new SpeechRecognition();
+                    recognition.continuous = true;
+                    recognition.interimResults = true;
+                    
+                    recognition.onresult = (e) => {
+                        let text = '';
+                        for (let i = e.resultIndex; i < e.results.length; i++) {
+                            text += e.results[i][0].transcript;
+                        }
+                        transcript = text;
+                        document.getElementById('transcriptText').textContent = transcript || 'Listening...';
+                        document.getElementById('voiceStatus').className = 'status-item active';
+                        analyzeVoice();
+                    };
+                    
+                    recognition.onerror = () => {
+                        document.getElementById('voiceStatus').className = 'status-item inactive';
+                    };
+                    
+                    recognition.start();
+                    document.getElementById('voiceStatus').className = 'status-item active';
+                    document.getElementById('voiceStatus').innerHTML = '<span>🎤</span> Voice ✓';
+                }
+            } catch (e) {
+                document.getElementById('voiceStatus').className = 'status-item error';
+                document.getElementById('voiceStatus').innerHTML = '<span>🎤</span> Error';
+            }
+        }
+        
+        async function detectLoop() {
+            if (!video.videoWidth) {
+                setTimeout(detectLoop, 100);
+                return;
+            }
+            
+            const faceBox = document.getElementById('faceBox');
+            const faceStatus = document.getElementById('faceStatus');
+            const faceText = document.getElementById('faceText');
+            
+            try {
+                if (isModelLoaded) {
+                    const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                        .withFaceExpressions();
+                    
+                    if (detection) {
+                        isFaceDetected = true;
+                        expressions = detection.expressions;
+                        
+                        faceBox.className = 'face-status detected';
+                        faceText.textContent = '✅ Face detected! Analyzing expressions...';
+                        faceStatus.className = 'status-item active';
+                        faceStatus.innerHTML = '<span>👤</span> Face ✓';
+                        
+                        console.log('Detected expressions:', expressions);
+                        updateEmotions();
+                    } else {
+                        isFaceDetected = false;
+                        faceBox.className = 'face-status waiting';
+                        faceText.textContent = '👤 No face detected - Position your face';
+                        faceStatus.className = 'status-item inactive';
+                        faceStatus.innerHTML = '<span>👤</span> No face';
+                    }
+                } else {
+                    isFaceDetected = true;
+                    faceBox.className = 'face-status detected';
+                    faceText.textContent = '📹 Camera active - Speak to analyze mood';
+                    faceStatus.className = 'status-item active';
+                    faceStatus.innerHTML = '<span>👤</span> Camera ✓';
+                    analyzeVoice();
+                }
+            } catch (e) {
+                console.error('Detection error:', e);
+                isFaceDetected = true;
+                faceBox.className = 'face-status detected';
+            }
+            
+            updateVerdict();
+            setTimeout(detectLoop, 300);
+        }
+        
+        function updateEmotions() {
+            const happy = Math.round((expressions.happy || 0) * 100);
+            const sad = Math.round((expressions.sad || 0) * 100);
+            const fearful = Math.round((expressions.fearful || 0) * 100);
+            const angry = Math.round((expressions.angry || 0) * 100);
+            const neutral = Math.round((expressions.neutral || 0) * 100);
+            
+            document.getElementById('happyVal').textContent = happy + '%';
+            document.getElementById('happyBar').style.width = happy + '%';
+            
+            document.getElementById('sadVal').textContent = sad + '%';
+            document.getElementById('sadBar').style.width = sad + '%';
+            
+            document.getElementById('anxiousVal').textContent = fearful + '%';
+            document.getElementById('anxiousBar').style.width = fearful + '%';
+            
+            document.getElementById('angryVal').textContent = angry + '%';
+            document.getElementById('angryBar').style.width = angry + '%';
+        }
+        
+        function analyzeVoice() {
+            const text = transcript.toLowerCase();
+            
+            const happyWords = ['happy', 'good', 'great', 'love', 'wonderful', 'amazing', 'joy', 'excellent', 'fantastic', 'beautiful', 'grateful', 'blessed', 'excited', 'awesome', 'thank', 'thanks', 'nice', 'best', 'perfect', 'wonderful', 'fantastic'];
+            const sadWords = ['sad', 'depressed', 'unhappy', 'miserable', 'hopeless', 'lonely', 'crying', 'tears', 'empty', 'numb', 'hurt', 'broken', 'lost', 'worthless', 'failed', 'disappointed', 'tired', 'exhausted', 'down', 'blue', 'grief', 'depressed', 'melancholy'];
+            const anxiousWords = ['anxious', 'worried', 'nervous', 'scared', 'afraid', 'panic', 'stress', 'overwhelmed', 'terrified', 'dread', 'tense', 'uneasy', 'fear', 'concern', 'nervous', 'apprehensive'];
+            const angryWords = ['angry', 'mad', 'furious', 'annoyed', 'frustrated', 'irritated', 'hate', 'rage', 'livid', 'outraged', 'bitter', 'resentful', 'upset', 'annoyed'];
+            
+            let happy = 10, sad = 10, anxious = 10, angry = 10;
+            const words = text.split(' ');
+            
+            words.forEach(w => {
+                if (happyWords.some(hw => w.includes(hw))) happy += 20;
+                if (sadWords.some(sw => w.includes(sw))) sad += 20;
+                if (anxiousWords.some(aw => w.includes(aw))) anxious += 20;
+                if (angryWords.some(aw => w.includes(aw))) angry += 20;
+            });
+            
+            // Calculate percentages
+            const total = happy + sad + anxious + angry;
+            happy = Math.round((happy / total) * 100);
+            sad = Math.round((sad / total) * 100);
+            anxious = Math.round((anxious / total) * 100);
+            angry = Math.round((angry / total) * 100);
+            
+            // Update display
+            document.getElementById('happyVal').textContent = happy + '%';
+            document.getElementById('happyBar').style.width = happy + '%';
+            document.getElementById('sadVal').textContent = sad + '%';
+            document.getElementById('sadBar').style.width = sad + '%';
+            document.getElementById('anxiousVal').textContent = anxious + '%';
+            document.getElementById('anxiousBar').style.width = anxious + '%';
+            document.getElementById('angryVal').textContent = angry + '%';
+            document.getElementById('angryBar').style.width = angry + '%';
+            
+            // Update expressions for verdict
+            expressions.happy = happy / 100;
+            expressions.sad = sad / 100;
+            expressions.fearful = anxious / 100;
+            expressions.angry = angry / 100;
+            expressions.neutral = 1 - Math.max(expressions.happy, expressions.sad, expressions.fearful, expressions.angry);
+            
+            updateVerdict();
+        }
+        
+        function updateVerdict() {
+            const box = document.getElementById('verdictBox');
+            const mood = document.getElementById('finalMood');
+            const title = document.getElementById('verdictTitle');
+            const text = document.getElementById('verdictText');
+            
+            const happy = expressions.happy || 0;
+            const sad = expressions.sad || 0;
+            const fearful = expressions.fearful || 0;
+            const angry = expressions.angry || 0;
+            const neutral = expressions.neutral || 0;
+            
+            let emoji = '😐', t = 'Neutral', msg = 'Your expression is neutral.';
+            
+            if (happy > 0.5) { emoji = '😊'; t = 'Happy!'; msg = 'You appear genuinely happy!'; box.style.background = 'linear-gradient(135deg, #10b981, #059669)'; }
+            else if (sad > 0.4) { emoji = '😢'; t = 'Sad'; msg = 'You appear sad. Would you like to talk about it?'; box.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)'; }
+            else if (angry > 0.4) { emoji = '😠'; t = 'Angry'; msg = 'You appear frustrated. Take a deep breath.'; box.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)'; }
+            else if (fearful > 0.4) { emoji = '😰'; t = 'Anxious'; msg = 'You appear anxious. Try some breathing exercises.'; box.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)'; }
+            else if (neutral > 0.5) { emoji = '😐'; t = 'Calm'; msg = 'You appear calm and neutral.'; box.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)'; }
+            
+            mood.textContent = emoji;
+            title.textContent = t;
+            text.textContent = msg;
+        }
+        
+        function captureMood() {
+            const analysis = {
+                faceDetected: isFaceDetected,
+                expressions: expressions,
+                happy: Math.round((expressions.happy || 0) * 100),
+                sad: Math.round((expressions.sad || 0) * 100),
+                anxious: Math.round((expressions.fearful || 0) * 100),
+                angry: Math.round((expressions.angry || 0) * 100),
+                neutral: Math.round((expressions.neutral || 0) * 100),
+                transcript: transcript,
+                capturedAt: new Date().toISOString()
+            };
+            
+            // Save locally
+            let history = JSON.parse(localStorage.getItem('neuralcare_mood_history') || '[]');
+            history.unshift({ ...analysis, id: Date.now() });
+            if (history.length > 50) history = history.slice(0, 50);
+            localStorage.setItem('neuralcare_mood_history', JSON.stringify(history));
+            localStorage.setItem('neuralcare_mood', JSON.stringify(analysis));
+            
+            // Save to server
+            const token = localStorage.getItem('token');
+            if (token) {
+                fetch('/api/patient/mood-analysis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(analysis)
+                });
+            }
+            
+            // Show success
+            const box = document.getElementById('successBox');
+            box.style.display = 'block';
+            document.getElementById('successEmoji').textContent = expressions.happy > 0.5 ? '😊' : expressions.sad > 0.3 ? '😢' : '😐';
+            document.getElementById('successTime').textContent = 'Captured at ' + new Date().toLocaleTimeString();
+            
+            if (expressions.sad > 0.4) {
+                alert('⚠️ Depression Signs Detected: Your expressions suggest sadness. Please consider speaking with a mental health professional.');
+            }
+        }
+        
+        function goToChat() {
+            captureMood();
+            window.location.href = window.location.origin + '/dashboard.html?chat=true';
+        }
+        
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralCare · Mental Wellness Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .nav-btn {
+            padding: 10px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .nav-btn.login {
+            color: white;
+            border: 2px solid white;
+        }
+        .nav-btn.signup {
+            background: white;
+            color: #667eea;
+        }
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+        }
+        .hero h1 {
+            font-size: 52px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        .hero p {
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            opacity: 0.9;
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .cta-btn {
+            padding: 15px 40px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        .cta-btn.primary {
+            background: white;
+            color: #667eea;
+        }
+        .cta-btn.secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 80px;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        .feature-card p {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin: 80px 0;
+        }
+        .role-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        .role-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.15);
+        }
+        .role-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .role-card h3 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .role-price {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+        .role-features {
+            list-style: none;
+            margin: 20px 0;
+        }
+        .role-features li {
+            margin: 10px 0;
+            opacity: 0.8;
+        }
+        .role-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        .role-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 80px;
+        }
+        @media (max-width: 768px) {
+            .features, .roles {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 36px;
+            }
+            .cta-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">🧠 NeuralCare</div>
+            <div class="nav-buttons">
+                <a href="index.html" class="nav-btn login">Login</a>
+                <a href="signup.html" class="nav-btn signup">Sign Up</a>
+            </div>
+        </nav>
+
+        <div class="hero">
+            <h1>Your Mental Wellness Journey<br>Starts Here</h1>
+            <p>AI-powered mental health support with access to professional doctors. Get the care you deserve, anytime, anywhere.</p>
+            <div class="cta-buttons">
+                <a href="signup.html" class="cta-btn primary">Get Started Free</a>
+                <a href="#features" class="cta-btn secondary">Learn More</a>
+            </div>
+        </div>
+
+        <div class="features" id="features">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI Chat Support</h3>
+                <p>24/7 emotional support with our advanced AI. Talk about anything, anytime.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👨‍⚕️</div>
+                <h3>Expert Doctors</h3>
+                <p>Connect with verified mental health professionals for personalized care.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Track Progress</h3>
+                <p>Monitor your mood, journal entries, and overall mental wellness over time.</p>
+            </div>
+        </div>
+
+        <div class="roles">
+            <div class="role-card">
+                <div class="role-icon">👤</div>
+                <h3>Patient</h3>
+                <div class="role-price">FREE</div>
+                <ul class="role-features">
+                    <li>✓ AI Chat Support</li>
+                    <li>✓ Mood Tracking</li>
+                    <li>✓ Journal</li>
+                    <li>✓ Self Assessment</li>
+                    <li>✓ Book Consultations</li>
+                </ul>
+                <a href="signup.html?role=patient" class="role-btn">Join as Patient</a>
+            </div>
+
+            <div class="role-card">
+                <div class="role-icon">👨‍⚕️</div>
+                <h3>Doctor</h3>
+                <div class="role-price">₹1999/month</div>
+                <ul class="role-features">
+                    <li>✓ Verified Profile</li>
+                    <li>✓ Manage Patients</li>
+                    <li>✓ AI Consultation Alerts</li>
+                    <li>✓ Earnings Dashboard</li>
+                    <li>✓ Priority Support</li>
+                </ul>
+                <a href="signup.html?role=doctor" class="role-btn">Join as Doctor</a>
+            </div>
+
+            <div class="role-card">
+                <div class="role-icon">👑</div>
+                <h3>Admin</h3>
+                <div class="role-price">Management</div>
+                <ul class="role-features">
+                    <li>✓ User Management</li>
+                    <li>✓ Doctor Verification</li>
+                    <li>✓ Payment Overview</li>
+                    <li>✓ Analytics</li>
+                    <li>✓ System Control</li>
+                </ul>
+                <a href="index.html" class="role-btn">Admin Login</a>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 NeuralCare. All rights reserved. Your mental wellness matters.</p>
+        </footer>
+    </div>
+</body>
+</html>

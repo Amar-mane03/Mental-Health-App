@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NeuralCare - Create your account">
+    <meta name="theme-color" content="#6366f1">
+    
+    <title>NeuralCare · Sign Up</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAo9JREFUWEftl0toE1EUhv8zE0JJi9AfUpBQEERpQS24U3eh4MqFC7tR0I0rF7p24cKFCwVdKBR0IYgbF0oXFgRdaEEERdGKIkhpEYxIscRkJpl7XdxMpulMklaK4KqbmcM593y55849j4A5/pkj4M8rYP7N7zm1Pz2B6UqPx2Jqo1aj7S/QbDaxmE+QL6pMJ3H2HwVk7z66eHphG7+3bt7Uan2QnZSYWASjHwF2UcThPZdw7Hj/lPavsL8FZFNJxOISRqMRGvUGwqEQMukM2q2gBJA5CjBNjO7uRXJhEouXLMKChB+PjofGnd8W0G61kFqSwpmzYaxYmcCO7Rs7KqYDeMcm6O0z8dFYSzLyQC5fQHn0B+vWp6bs3xbQqFexOD2Iy1c9WJCK49C+XbAsq+tAC1YtQn//Iqq1Ospfq0h/k8GzFy+x9/4LpDpGXFM2sQiGvB48bV3h2PE+rF2XxM6dO6Y0fBtAq1ZDsVhGJpNFNpvt6p7P51GvN2DbNhoNG+12Gz9+1vD27Tvs3XcT+0+8QHh+7FhA/05LwD9M4P7jZXA8Lp4+uYPQQq+bxut1IxAIIOD3w+f1wuv1wuv1uP9d2/X7A/j8AcTjC5FemgJjMRw/eQdP3n+HxxsZJ6Dx9T3C8QDuP1oB0zRw9/ZxBMNj/16rNdA0TZim5XZ3HjUaTTQaTWQyWdy7/xS3H32Aaa0cJxAKeEBA0GqR2/j4AOE4gb0H78C2WwgGF3QFjO+HpmluL0ZGRtBs2h2B6cQbFVDN5xGIRlF4/x6B6HTz+18E1MtlRKIRVHIfEIhO9/z/LuB7uYxobCmqmY+IRKe2/w8Q+AVYL1bP2ntU9gAAAABJRU5ErkJggg==">
+    
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-50: #eef2ff;
+            --primary-100: #e0e7ff;
+            --primary-200: #c7d2fe;
+            --primary-300: #a5b4fc;
+            --primary-400: #818cf8;
+            --primary-500: #6366f1;
+            --primary-600: #4f46e5;
+            --primary-700: #4338ca;
+            --primary-800: #3730a3;
+            --primary-900: #312e81;
+            
+            --success-500: #10b981;
+            --danger-500: #ef4444;
+            --warning-500: #f59e0b;
+            
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .brand p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gray-300);
+            z-index: 1;
+        }
+
+        .progress-step {
+            position: relative;
+            z-index: 2;
+            background: white;
+            padding: 0 10px;
+            text-align: center;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--gray-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .step.active .step-number {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--success-500);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .step.active .step-label {
+            color: var(--primary-600);
+            font-weight: 600;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            background: var(--gray-100);
+            border-radius: 16px;
+        }
+
+        .role-option {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            border: 2px solid transparent;
+        }
+
+        .role-option:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .role-option.active {
+            background: white;
+            border-color: var(--primary-500);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .role-option .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .role-option .label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .role-option .badge {
+            font-size: 0.7rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: 999px;
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+
+        .badge.patient {
+            background: var(--primary-100);
+            color: var(--primary-700);
+        }
+
+        .badge.doctor {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Form Steps */
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            font-size: 0.9rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            color: var(--gray-400);
+            font-size: 1.1rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 14px;
+            color: var(--gray-900);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: var(--gray-400);
+        }
+
+        .input-field.error {
+            border-color: var(--danger-500);
+        }
+
+        .input-field:disabled {
+            background: var(--gray-100);
+            cursor: not-allowed;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-500);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .input-group {
+            flex: 1;
+        }
+
+        /* QR Code Section */
+        .qr-section {
+            background: var(--gray-50);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            text-align: center;
+            border: 2px solid var(--gray-200);
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1.5rem;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .qr-code canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .payment-details {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .upi-id {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            background: var(--gray-100);
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: monospace;
+        }
+
+        .copy-btn {
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-600);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 1rem;
+            background: white;
+            border: 2px dashed var(--primary-400);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .file-input:hover {
+            background: var(--primary-50);
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--gray-100);
+            border-radius: 8px;
+        }
+
+        .file-preview img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .file-preview .file-name {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .file-preview .remove-file {
+            color: var(--danger-500);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Action Button */
+        .action-button {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .action-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px var(--primary-500);
+        }
+
+        .action-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .button-loader {
+            display: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .action-button.loading .button-loader {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        /* OTP Section */
+        .otp-section {
+            background: var(--gray-50);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 2px solid var(--gray-200);
+        }
+
+        .otp-container {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .otp-input {
+            width: 3rem;
+            height: 3.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            color: var(--gray-900);
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .timer-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            margin: 1rem 0;
+        }
+
+        .resend-link {
+            color: var(--primary-600);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .resend-link.disabled {
+            color: var(--gray-400);
+            pointer-events: none;
+        }
+
+        .doctor-fields {
+            display: none;
+        }
+
+        .doctor-fields.visible {
+            display: block;
+        }
+
+        .message-box {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message-box.error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .message-box.success {
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #059669;
+        }
+
+        .message-box.warning {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #d97706;
+        }
+
+        .message-box.info {
+            background: #e0e7ff;
+            border: 1px solid #c7d2fe;
+            color: var(--primary-700);
+        }
+
+        .message-box.hidden {
+            display: none;
+        }
+
+        .link-group {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        .link-group a {
+            color: var(--primary-600);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.8rem;
+        }
+
+        .footer-note a {
+            color: white;
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 1.5rem;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .otp-container {
+                gap: 0.5rem;
+            }
+
+            .otp-input {
+                width: 2.5rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .upi-id {
+                font-size: 1rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brand">
+            <h1>🧠 NeuralCare</h1>
+            <p>Create your account</p>
+        </div>
+
+        <div class="card">
+            <!-- Role Selection -->
+            <div class="role-selector">
+                <div class="role-option active" onclick="selectRole('patient')" id="rolePatient">
+                    <span class="icon">👤</span>
+                    <span class="label">Patient</span>
+                    <span class="badge patient">Free</span>
+                </div>
+                <div class="role-option" onclick="selectRole('doctor')" id="roleDoctor">
+                    <span class="icon">👨‍⚕️</span>
+                    <span class="label">Doctor</span>
+                    <span class="badge doctor">₹1999/year</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar (visible only for doctors) -->
+            <div class="progress-bar" id="progressBar" style="display: none;">
+                <div class="step active" id="step1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Details</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Payment</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Verify</div>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="messageBox" class="message-box hidden">
+                <span id="messageIcon">ℹ️</span>
+                <span id="messageText"></span>
+            </div>
+
+            <!-- Step 1: Personal Details Form -->
+            <div id="step1Form" class="form-step active">
+                <form id="signupForm">
+                    <input type="hidden" id="role" value="patient">
+                    
+                    <!-- Personal Details -->
+                    <div class="input-group">
+                        <label class="input-label">Full Name *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="fullName" class="input-field" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Email Address *</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="email" class="input-field" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="input-label">Password *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔒</span>
+                                <input type="password" id="password" class="input-field" placeholder="Create password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('password', this)">👁️</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">Confirm Password *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔒</span>
+                                <input type="password" id="confirmPassword" class="input-field" placeholder="Confirm password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', this)">👁️</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Phone Number</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📱</span>
+                            <input type="tel" id="phone" class="input-field" placeholder="+91 98765 43210">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="input-label">Age</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🎂</span>
+                                <input type="number" id="age" class="input-field" placeholder="25" min="10" max="100">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">Gender</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">⚥</span>
+                                <select id="gender" class="input-field">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                    <option value="prefer-not">Prefer not to say</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Address</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📍</span>
+                            <input type="text" id="address" class="input-field" placeholder="Your address">
+                        </div>
+                    </div>
+
+                    <!-- Doctor Specific Fields -->
+                    <div id="doctorFields" class="doctor-fields">
+                        <h3 style="margin: 1.5rem 0 1rem;">Professional Details</h3>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Specialization *</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔬</span>
+                                <select id="specialization" class="input-field">
+                                    <option value="">Select specialization</option>
+                                    <option value="Psychiatrist">Psychiatrist</option>
+                                    <option value="Psychologist">Psychologist</option>
+                                    <option value="Counselor">Counselor</option>
+                                    <option value="Therapist">Therapist</option>
+                                    <option value="Sleep Specialist">Sleep Specialist</option>
+                                    <option value="Addiction Specialist">Addiction Specialist</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label class="input-label">Experience (years)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">📅</span>
+                                    <input type="number" id="experience" class="input-field" placeholder="5">
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">Qualification</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">🎓</span>
+                                    <input type="text" id="qualification" class="input-field" placeholder="MD, PhD">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">Consultation Fee (₹)</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">💰</span>
+                                <input type="number" id="consultationFee" class="input-field" value="500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OTP Verification Section -->
+                    <div class="otp-section">
+                        <h4 style="margin-bottom: 1rem; color: var(--gray-700);">Email Verification</h4>
+                        <p style="color: var(--gray-600); font-size: 0.9rem; margin-bottom: 1rem;">
+                            We'll send a 6-digit code to verify your email
+                        </p>
+                        
+                        <button type="button" class="action-button" onclick="sendOTP()" id="sendOTPBtn">
+                            <span>Send Verification Code</span>
+                            <span class="button-loader"></span>
+                        </button>
+
+                        <div id="otpContainer" style="display: none;">
+                            <div class="otp-container">
+                                <input type="text" class="otp-input" maxlength="1" oninput="handleOTP(this, 0)" onkeydown="handleOTPKeyDown(event, this, 0)" data-index="0" id="otp0" disabled>
+                                <input type="text" class="otp-input" maxlength="1" oninput="handleOTP(this, 1)" onkeydown="handleOTPKeyDown(event, this, 1)" data-index="1" id="otp1" disabled>
+                                <input type="text" class="otp-input" maxlength="1" oninput="handleOTP(this, 2)" onkeydown="handleOTPKeyDown(event, this, 2)" data-index="2" id="otp2" disabled>
+                                <input type="text" class="otp-input" maxlength="1" oninput="handleOTP(this, 3)" onkeydown="handleOTPKeyDown(event, this, 3)" data-index="3" id="otp3" disabled>
+                                <input type="text" class="otp-input" maxlength="1" oninput="handleOTP(this, 4)" onkeydown="handleOTPKeyDown(event, this, 4)" data-index="4" id="otp4" disabled>
+                                <input type="text" class="otp-input" maxlength="1" oninput="handleOTP(this, 5)" onkeydown="handleOTPKeyDown(event, this, 5)" data-index="5" id="otp5" disabled>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="input-group" style="flex: 1;">
+                                    <button type="button" class="action-button" onclick="verifyOTP()" id="verifyOTPBtn" style="margin-top: 0; background: linear-gradient(135deg, var(--success-500), #059669);">
+                                        <span>Verify</span>
+                                        <span class="button-loader"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="otpTimer" class="timer-text hidden"></div>
+                            <div style="text-align: center; margin-top: 0.5rem;">
+                                <span class="resend-link" onclick="resendOTP()" id="resendLink">Resend Code</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="action-button" onclick="goToNextStep()" id="nextStepBtn">
+                        <span>Continue to Payment</span>
+                        <span class="button-loader"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Payment Details (for Doctors) -->
+            <div id="step2Form" class="form-step">
+                <h3 style="margin-bottom: 1.5rem;">Payment Details</h3>
+                
+                <!-- QR Code Section -->
+                <div class="qr-section">
+                    <div class="qr-code" id="qrCode"></div>
+                    <p style="margin-bottom: 1rem;">Scan this QR code to pay ₹1999</p>
+                    
+                    <div class="payment-details">
+                        <div class="upi-id">
+                            <span>neuralcare@okhdfcbank</span>
+                            <button class="copy-btn" onclick="copyUPI()">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction ID Input -->
+                <div class="input-group">
+                    <label class="input-label">Transaction ID / UTR Number *</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔑</span>
+                        <input type="text" id="transactionId" class="input-field" placeholder="e.g., UTR123456789" required>
+                    </div>
+                    <small style="color: var(--gray-500);">Enter the transaction ID from your payment app</small>
+                </div>
+
+                <!-- Payment Screenshot Upload -->
+                <div class="input-group">
+                    <label class="input-label">Upload Payment Screenshot *</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="paymentScreenshot" class="file-input" accept="image/*" onchange="handleFileSelect(event)">
+                        <div id="filePreview" class="file-preview" style="display: none;">
+                            <img id="previewImage" src="" alt="Preview">
+                            <span class="file-name" id="fileName"></span>
+                            <span class="remove-file" onclick="removeFile()">✕</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <button type="button" class="action-button" onclick="goToPreviousStep()" style="background: var(--gray-500);">
+                        <span>Back</span>
+                    </button>
+                    <button type="button" class="action-button" onclick="submitPayment()" id="paymentBtn">
+                        <span>Submit Payment</span>
+                        <span class="button-loader"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Verification Pending -->
+            <div id="step3Form" class="form-step">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">⏳</div>
+                    <h3 style="margin-bottom: 1rem;">Payment Submitted!</h3>
+                    <p style="color: var(--gray-600); margin-bottom: 2rem;">
+                        Your payment is being verified. You will receive an email once your account is activated.
+                    </p>
+                    <div class="payment-details" style="text-align: left;">
+                        <p><strong>Transaction ID:</strong> <span id="displayTransactionId"></span></p>
+                        <p><strong>Amount:</strong> ₹1999</p>
+                        <p><strong>Status:</strong> <span style="color: var(--warning-500);">Pending Verification</span></p>
+                    </div>
+                    <a href="index.html" class="action-button" style="text-decoration: none; display: inline-block; width: auto; padding: 0.875rem 2rem;">
+                        Go to Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="link-group">
+                Already have an account? <a href="index.html">Sign In</a>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <p>© 2026 NeuralCare · <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Contact</a></p>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let selectedRole = 'patient';
+        let userEmail = '';
+        let isEmailVerified = false;
+        let signupData = {};
+        let paymentData = {};
+        let countdownInterval = null;
+        let timeLeft = 300; // 5 minutes
+        let currentStep = 1;
+
+        // Role selection
+        function selectRole(role) {
+            document.querySelectorAll('.role-option').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('role' + role.charAt(0).toUpperCase() + role.slice(1)).classList.add('active');
+            document.getElementById('role').value = role;
+            selectedRole = role;
+
+            const doctorFields = document.getElementById('doctorFields');
+            const progressBar = document.getElementById('progressBar');
+            
+            if (role === 'doctor') {
+                doctorFields.classList.add('visible');
+                progressBar.style.display = 'flex';
+            } else {
+                doctorFields.classList.remove('visible');
+                progressBar.style.display = 'none';
+                // For patients, skip payment step
+                document.getElementById('nextStepBtn').textContent = 'Create Account';
+            }
+        }
+
+        // Navigation
+        function goToNextStep() {
+            if (selectedRole === 'patient') {
+                // For patients, directly create account
+                handleSignup();
+                return;
+            }
+
+            // Validate step 1 fields
+            if (!validateStep1()) return;
+            
+            // Save step 1 data
+            saveStep1Data();
+            
+            // Generate QR code
+            generateQRCode();
+            
+            // Move to step 2
+            currentStep = 2;
+            updateSteps();
+            document.getElementById('step1Form').classList.remove('active');
+            document.getElementById('step2Form').classList.add('active');
+        }
+
+        function goToPreviousStep() {
+            currentStep = 1;
+            updateSteps();
+            document.getElementById('step2Form').classList.remove('active');
+            document.getElementById('step1Form').classList.add('active');
+        }
+
+        function goToStep3(transactionId) {
+            currentStep = 3;
+            updateSteps();
+            document.getElementById('step2Form').classList.remove('active');
+            document.getElementById('step3Form').classList.add('active');
+            document.getElementById('displayTransactionId').textContent = transactionId;
+        }
+
+        function updateSteps() {
+            // Update progress bar
+            for (let i = 1; i <= 3; i++) {
+                const step = document.getElementById(`step${i}`);
+                if (i < currentStep) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (i === currentStep) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            }
+        }
+
+        // Validation
+        function validateStep1() {
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!name) {
+                showMessage('Please enter your full name', 'error');
+                return false;
+            }
+
+            if (!email || !email.includes('@') || !email.includes('.')) {
+                showMessage('Please enter a valid email address', 'error');
+                return false;
+            }
+
+            if (password.length < 6) {
+                showMessage('Password must be at least 6 characters', 'error');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match', 'error');
+                return false;
+            }
+
+            if (selectedRole === 'doctor') {
+                if (!document.getElementById('specialization').value) {
+                    showMessage('Please select your specialization', 'error');
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Save step 1 data
+        function saveStep1Data() {
+            signupData = {
+                name: document.getElementById('fullName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                phone: document.getElementById('phone').value,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                address: document.getElementById('address').value,
+                role: selectedRole
+            };
+
+            if (selectedRole === 'doctor') {
+                signupData.specialization = document.getElementById('specialization').value;
+                signupData.experience = document.getElementById('experience').value;
+                signupData.qualification = document.getElementById('qualification').value;
+                signupData.consultationFee = document.getElementById('consultationFee').value;
+            }
+
+            userEmail = signupData.email;
+        }
+
+        // Toggle password visibility
+        function togglePassword(fieldId, button) {
+            const field = document.getElementById(fieldId);
+            const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
+            field.setAttribute('type', type);
+            button.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+        }
+
+        // Show message
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('messageBox');
+            const messageIcon = document.getElementById('messageIcon');
+            const messageText = document.getElementById('messageText');
+            
+            const icons = {
+                error: '⚠️',
+                success: '✅',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            messageIcon.textContent = icons[type] || 'ℹ️';
+            messageText.textContent = message;
+            
+            messageBox.className = `message-box ${type}`;
+            messageBox.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Set loading state
+        function setLoading(buttonId, isLoading, text = '') {
+            const button = document.getElementById(buttonId);
+            if (isLoading) {
+                button.classList.add('loading');
+                button.disabled = true;
+                if (text) {
+                    const span = button.querySelector('span:first-child');
+                    if (span) span.textContent = text;
+                }
+            } else {
+                button.classList.remove('loading');
+                button.disabled = false;
+                if (text) {
+                    const span = button.querySelector('span:first-child');
+                    if (span) span.textContent = text;
+                }
+            }
+        }
+
+        // Timer functions
+        function startTimer(seconds) {
+            timeLeft = seconds;
+            const timerElement = document.getElementById('otpTimer');
+            const resendLink = document.getElementById('resendLink');
+            
+            timerElement.classList.remove('hidden');
+            resendLink.classList.add('disabled');
+            
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    timerElement.innerHTML = 'Code expired. Please request again.';
+                    timerElement.classList.add('hidden');
+                    resendLink.classList.remove('disabled');
+                } else {
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    timerElement.innerHTML = `Code expires in <span style="color: var(--primary-600);">${minutes}:${seconds.toString().padStart(2, '0')}</span>`;
+                    timeLeft--;
+                }
+            }, 1000);
+        }
+
+        // OTP Input Handling
+        function handleOTP(input, index) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+            
+            if (input.value.length === 1) {
+                const nextInput = document.getElementById(`otp${index + 1}`);
+                if (nextInput) nextInput.focus();
+            }
+        }
+
+        function handleOTPKeyDown(event, input, index) {
+            if (event.key === 'Backspace' && !input.value) {
+                const prevInput = document.getElementById(`otp${index - 1}`);
+                if (prevInput) {
+                    prevInput.focus();
+                    prevInput.value = '';
+                }
+            }
+        }
+
+        function getOTPValue() {
+            let otp = '';
+            for (let i = 0; i < 6; i++) {
+                otp += document.getElementById(`otp${i}`).value;
+            }
+            return otp;
+        }
+
+        function clearOTPInputs() {
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`otp${i}`).value = '';
+            }
+        }
+
+        // Send OTP
+        async function sendOTP() {
+            if (!validateStep1()) return;
+
+            setLoading('sendOTPBtn', true, 'Sending...');
+
+            try {
+                const response = await fetch('/api/auth/send-verification-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: document.getElementById('email').value.trim() })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('OTP sent to your email', 'success');
+                    
+                    // Show OTP inputs
+                    document.getElementById('otpContainer').style.display = 'block';
+                    for (let i = 0; i < 6; i++) {
+                        document.getElementById(`otp${i}`).disabled = false;
+                    }
+                    document.getElementById('otp0').focus();
+                    
+                    startTimer(300);
+                } else {
+                    showMessage(data.message || 'Failed to send OTP', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+
+            setLoading('sendOTPBtn', false, 'Send Verification Code');
+        }
+
+        // Verify OTP
+        async function verifyOTP() {
+            const otp = getOTPValue();
+            
+            if (otp.length !== 6) {
+                showMessage('Please enter 6-digit code', 'error');
+                return;
+            }
+
+            setLoading('verifyOTPBtn', true, 'Verifying...');
+
+            try {
+                const response = await fetch('/api/auth/verify-email-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        email: document.getElementById('email').value.trim(), 
+                        otp 
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    isEmailVerified = true;
+                    showMessage('Email verified!', 'success');
+                    
+                    // Disable OTP inputs
+                    for (let i = 0; i < 6; i++) {
+                        document.getElementById(`otp${i}`).disabled = true;
+                    }
+                    
+                    if (countdownInterval) clearInterval(countdownInterval);
+                    document.getElementById('otpTimer').classList.add('hidden');
+                } else {
+                    showMessage(data.message || 'Invalid OTP', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+
+            setLoading('verifyOTPBtn', false, 'Verify');
+        }
+
+        // Resend OTP
+        async function resendOTP() {
+            setLoading('sendOTPBtn', true, 'Resending...');
+
+            try {
+                const response = await fetch('/api/auth/send-verification-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: document.getElementById('email').value.trim() })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('New OTP sent', 'success');
+                    clearOTPInputs();
+                    startTimer(300);
+                    document.getElementById('otp0').focus();
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+
+            setLoading('sendOTPBtn', false, 'Send Verification Code');
+        }
+
+        // Generate QR Code
+        function generateQRCode() {
+            const upiId = 'neuralcare@okhdfcbank';
+            const amount = 1999;
+            const name = 'NeuralCare';
+            const note = 'Doctor Subscription';
+            
+            // UPI QR Code format
+            const upiUrl = `upi://pay?pa=${upiId}&pn=${name}&am=${amount}&tn=${note}&cu=INR`;
+            
+            QRCode.toCanvas(document.createElement('canvas'), upiUrl, {
+                width: 200,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#ffffff'
+                }
+            }, function(error, canvas) {
+                if (!error) {
+                    document.getElementById('qrCode').innerHTML = '';
+                    document.getElementById('qrCode').appendChild(canvas);
+                }
+            });
+        }
+
+        // Copy UPI ID
+        function copyUPI() {
+            navigator.clipboard.writeText('neuralcare@okhdfcbank');
+            showMessage('UPI ID copied!', 'success');
+        }
+
+        // File upload handling
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('fileName').textContent = file.name;
+                    document.getElementById('filePreview').style.display = 'flex';
+                    
+                    // Convert to base64 for storage
+                    paymentData.screenshot = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeFile() {
+            document.getElementById('paymentScreenshot').value = '';
+            document.getElementById('filePreview').style.display = 'none';
+            paymentData.screenshot = null;
+        }
+
+        // Submit payment
+        async function submitPayment() {
+            const transactionId = document.getElementById('transactionId').value.trim();
+            
+            if (!transactionId) {
+                showMessage('Please enter transaction ID', 'error');
+                return;
+            }
+
+            if (!paymentData.screenshot) {
+                showMessage('Please upload payment screenshot', 'error');
+                return;
+            }
+
+            setLoading('paymentBtn', true, 'Submitting...');
+
+            try {
+                // Combine signup data with payment data
+                const finalData = {
+                    ...signupData,
+                    transactionId: transactionId,
+                    paymentScreenshot: paymentData.screenshot,
+                    paymentAmount: 1999,
+                    paymentStatus: 'pending'
+                };
+
+                const response = await fetch('/api/auth/doctor-register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(finalData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Payment submitted for verification!', 'success');
+                    goToStep3(transactionId);
+                } else {
+                    showMessage(data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+
+            setLoading('paymentBtn', false, 'Submit Payment');
+        }
+
+        // Handle signup for patients
+        async function handleSignup() {
+            if (!validateStep1()) return;
+            if (!isEmailVerified) {
+                showMessage('Please verify your email first', 'error');
+                return;
+            }
+
+            saveStep1Data();
+            setLoading('nextStepBtn', true, 'Creating...');
+
+            try {
+                const response = await fetch('/api/auth/patient-signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(signupData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Account created!', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showMessage(data.message || 'Failed to create account', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+
+            setLoading('nextStepBtn', false, 'Create Account');
+        }
+
+        // Check URL parameters for role
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const role = urlParams.get('role');
+            if (role && ['patient', 'doctor'].includes(role)) {
+                selectRole(role);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            checkUrlParams();
+            
+            // Disable OTP inputs initially
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`otp${i}`).disabled = true;
+            }
+        });
+
+        // Clean up interval on page unload
+        window.addEventListener('beforeunload', () => {
+            if (countdownInterval) clearInterval(countdownInterval);
+        });
+    </script>
+</body>
+</html>
